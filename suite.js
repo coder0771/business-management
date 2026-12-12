@@ -820,7 +820,6 @@ export function initSuite(ctx) {
       ${inv ? `<label class="task-label">Due date (DD / MM / YYYY)</label>${dtPicker("billDue", b.dueAt, true)}` : ""}
       <h4>Items</h4><div id="billItems">${itemsHTML()}</div>
       <button class="auth-btn" onclick="SU.baddItem()">➕ Add item</button>
-      <button class="auth-btn" style="background:#0e7490" onclick="SH.openCalc()">🧮 Tile calculator</button>
       <div class="grid2" style="margin-top:10px"><input type="number" min="0" placeholder="Tax % (GST)" value="${b.taxPct}" oninput="SU.bset('taxPct',this.value)">
         <input type="number" min="0" placeholder="Discount (₹)" value="${b.discount}" oninput="SU.bset('discount',this.value)"></div>
       <textarea class="task-input" rows="2" placeholder="Notes / terms" oninput="SU.bset('notes',this.value)">${esc(b.notes)}</textarea>
@@ -833,16 +832,6 @@ export function initSuite(ctx) {
   const bset = (k, v) => { V.bill[k] = v; refreshTotals(); };
   const bitem = (i, k, v) => { V.bill.items[i][k] = v; refreshTotals(); };
   const blot = (i, v) => { V.bill.items[i].lotId = v || ""; refreshTotals(); };
-  // a line from the tile calculator: into the open quotation / invoice, or a new quotation
-  function addBillLine(line) {
-    if (!isAdmin()) return;
-    if (V.bill && $("suiteModal").classList.contains("open")) {
-      const empty = V.bill.items.findIndex((x) => !String(x.desc).trim() && !x.itemId);
-      if (empty >= 0) V.bill.items[empty] = { ...line }; else V.bill.items.push({ ...line });
-      $("billItems").innerHTML = itemsHTML(); refreshTotals();
-      toast("Added to the " + (V.bill.type === "INVOICE" ? "invoice" : "quotation"));
-    } else { billStart("QUOTATION", { items: [{ ...line }] }); V.bill.id = null; toast("Added to a new quotation. Enter the customer and save"); }
-  }
   const baddItem = () => { V.bill.items.push({ desc: "", qty: 1, price: 0, itemId: "" }); $("billItems").innerHTML = itemsHTML(); refreshTotals(); };
   const bdel = (i) => { V.bill.items.splice(i, 1); if (!V.bill.items.length) V.bill.items.push({ desc: "", qty: 1, price: 0, itemId: "" }); $("billItems").innerHTML = itemsHTML(); refreshTotals(); };
   function bpick(i, id) {
@@ -852,7 +841,7 @@ export function initSuite(ctx) {
     $("billItems").innerHTML = itemsHTML(); refreshTotals();
   }
 
-  /* ---------- 📸 invoice from a photo of a Tally bill (Claude AI reads it; the owner checks and saves) ---------- */
+  /* ---------- 📸 invoice from a photo of a Tally bill (the free reader reads it; the owner checks and saves) ---------- */
   const tallyBtns = () => `<button class="auth-btn" style="background:#0e7490" onclick="document.getElementById('tallyCam').click()">📷 Tally bill photo</button>
     <button class="auth-btn" style="background:#0e7490" onclick="document.getElementById('tallyFile').click()">🖼 Upload Tally bill</button>`;
   const numOf = (v) => { const n = Number(String(v === null || v === undefined ? "" : v).replace(/[₹,\s]/g, "")); return isFinite(n) ? n : 0; };
@@ -873,19 +862,12 @@ export function initSuite(ctx) {
     try {
       loading(true);
       const img = await ctx.compressImage(file, 2000, 0.85, 4500000);
-      // no AI: the free reader fills the product lines; the customer and totals are typed in by hand
-      let useFree = !(await ctx.aiOn());
-      let r = null, why = "";
-      if (!useFree) {
-        try { r = await tallyAI(img); }
-        catch (e) { console.warn(e); why = e.message; useFree = true; }
-      }
-      if (useFree) {
-        const rows = await ctx.freePhotoItems(img, why);
-        r = { items: rows.map((x) => ({ desc: [x.name, x.size].filter(Boolean).join(" "), qty: x.qty, unit: x.unit, rate: x.price, amount: 0, stockName: "" })) };
-      }
+      // the free reader fills the product lines; the customer and totals are typed in by hand
+      const useFree = true;
+      const rows = await ctx.freePhotoItems(img, "");
+      const r = { items: rows.map((x) => ({ desc: [x.name, x.size].filter(Boolean).join(" "), qty: x.qty, unit: x.unit, rate: x.price, amount: 0, stockName: "" })) };
       const lines = (r && Array.isArray(r.items) ? r.items : []).filter((x) => x && String(x.desc || "").trim() && numOf(x.qty) > 0);
-      if (!lines.length) return toast(useFree ? "The free reader could not find product lines. Take a straight, close photo of a printed bill in good light (handwriting needs photo reading with AI)." : "No bill lines could be read. Take a clear, straight photo of the whole bill in good light and try again.");
+      if (!lines.length) return toast("The free reader could not find product lines. Take a straight, close photo of a printed bill in good light.");
       const inv = st().inventory;
       const items = lines.map((x) => {
         const qty = numOf(x.qty), amt = numOf(x.amount), rate = numOf(x.rate), dp = numOf(x.discountPct);
@@ -897,18 +879,6 @@ export function initSuite(ctx) {
       return tallyFill(r, lines, items, useFree);
     } catch (e) { console.error(e); toast(e.message); }
     finally { loading(false); }
-  }
-  function tallyAI(img) {
-      const stock = st().inventory.map((i) => i.name + (i.size && i.size !== "-" ? " | " + i.size : "")).slice(0, 400);
-      return ctx.readPhoto(img,
-        "This is a photo of a sales bill / tax invoice printed from Tally (TallyPrime or Tally ERP 9) by an Indian tiles, ceramics, sanitaryware and hardware showroom. " +
-        "Read the bill exactly. Copy every number exactly as printed; never invent a value; use \"\" or 0 when something is not on the bill.\n" +
-        "Give: invoiceNo, date (DD/MM/YYYY), buyer (the customer / 'Buyer (Bill to)' name, not the seller), phone, address, gstin (buyer's), " +
-        "items: one entry per product line with desc (description of goods), qty (number), unit, rate (per unit, before GST), discountPct (0 if none), amount (line amount before GST), gstPct (GST rate %, 0 if not shown per line), " +
-        "stockName (the exact name from our product list below if it is clearly the same product, else \"\"); then taxable (total taxable value), cgst, sgst, igst (tax amounts), discount (bill-level discount amount, 0 if none), roundOff, grandTotal.\n" +
-        "Do not put tax, round off, freight or total lines in items.\n" +
-        (stock.length ? "Our product list (name | size): " + stock.join("; ") + "\n" : "") +
-        'Reply with ONLY this JSON: {"invoiceNo":"","date":"","buyer":"","phone":"","address":"","gstin":"","items":[{"desc":"","qty":0,"unit":"","rate":0,"discountPct":0,"amount":0,"gstPct":0,"stockName":""}],"taxable":0,"cgst":0,"sgst":0,"igst":0,"discount":0,"roundOff":0,"grandTotal":0}', 4000);
   }
   function tallyFill(r, lines, items, free) {
       const taxable = numOf(r.taxable) || items.reduce((a, i) => a + i.qty * i.price, 0), taxAmt = numOf(r.cgst) + numOf(r.sgst) + numOf(r.igst);
@@ -924,7 +894,7 @@ export function initSuite(ctx) {
         notes: keep && keep.notes ? keep.notes + "\n" + notes : notes, leadId: keep ? keep.leadId : "", tallyNo, items,
         photo: { grandTotal: numOf(r.grandTotal), dup: dup && (!keep || dup.id !== keep.id) ? dup.number : "" } });
       if (keep && !keep.id) V.bill.id = null;
-      toast(free ? "Product lines filled by the free reader. Type the customer, check every line, then Save." : "Invoice filled from the Tally bill. Check it, then Save.");
+      toast("Product lines filled by the free reader. Type the customer, check every line, then Save.");
   }
 
   async function nextNumber(type) {
@@ -1346,12 +1316,8 @@ export function initSuite(ctx) {
 
 
   /* =================== WHATSAPP MESSAGE WRITER (chatbot) =================== */
-  // Works instantly with the built-in writer. If an Anthropic key is saved in this browser, Claude AI is tried first.
+  // Works instantly with the built-in writer (no AI key, no cost).
   const chat = { ctx: {}, last: null, history: [], out: [] };
-  const AI_KEY = "pi_ai_key", AI_MODEL = "pi_ai_model";
-  const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ""; } catch (e) { return ""; } };
-  const aiModel = () => { try { return localStorage.getItem(AI_MODEL) || "claude-haiku-5-5"; } catch (e) { return "claude-haiku-5-5"; } };
   const HELP = "I can write WhatsApp messages for: follow-up, payment reminder, first contact, thank-you, re-engagement, festive greetings, appointment, feedback, offers, delivery updates, apology and quotation.\n\nTry: “payment reminder for Ravi, 5000 rupees, in Hinglish”.\nAfter a message appears you can say “shorter”, “formal”, “Hinglish” or “another”.";
 
   function chatLine(cls, html) {
@@ -1377,27 +1343,6 @@ export function initSuite(ctx) {
       <button style="background:#6c757d" onclick="SU.chatQuick('another version')">🔄 Another</button></div>`);
   }
 
-  async function callAI(text) {
-    const c = chat.ctx;
-    const system = `You write WhatsApp messages for a small Indian business called "${c.company || "our company"}". Sender: ${c.me || "the team"}. ` +
-      `Customer: ${c.name || "unknown"} (phone ${c.phone || "n/a"}), deal value ${c.value || "n/a"}, stage ${c.stage || "n/a"}, notes ${c.notes || "none"}. ` +
-      `Write natural, warm, concise messages (under 120 words) in the language and tone the user asks for (default: friendly Indian English). Use at most two emojis. ` +
-      `Reply with ONLY the message text. No quotation marks, no explanation.`;
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-      body: JSON.stringify({ model: aiModel(), max_tokens: 600, system, messages: [...chat.history.slice(-10), { role: "user", content: text }] })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error((err.error && err.error.message) || "error " + res.status);
-    }
-    const data = await res.json();
-    const out = (data.content || []).map((b) => b.text || "").join("").trim();
-    if (!out) throw new Error("empty answer");
-    return out;
-  }
-
   async function chatSend(textArg) {
     const inp = $("chatInput");
     const text = String(textArg !== undefined ? textArg : inp ? inp.value : "").trim();
@@ -1405,18 +1350,8 @@ export function initSuite(ctx) {
     if (inp) inp.value = "";
     chatUser(text);
     const typing = chatNote("Writing your message…", true);
-    let aiText = "", note = "";
-    if (aiKey()) {
-      try { aiText = await callAI(text); }
-      catch (e) { note = "Claude AI could not be reached (" + e.message + "), so I used the built-in writer."; }
-    } else await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 300));
     if (typing) typing.remove();
-    if (aiText) {
-      chat.history.push({ role: "user", content: text }, { role: "assistant", content: aiText });
-      chatBot(aiText);
-      return;
-    }
-    if (note) chatNote(note);
     const r = chReply(chat, text);
     if (r.kind === "msg") chatBot(r.text); else chatNote(HELP);
     const nm = $("chatName");
@@ -1438,10 +1373,6 @@ export function initSuite(ctx) {
   }
   const chatWa = (i) => window.open(waLink(chat.ctx.phone, chat.out[i] || ""), "_blank");
 
-  function chatMode() {
-    const m = $("chatMode");
-    if (m) m.innerText = aiKey() ? "Mode: Claude AI (" + aiModel() + ")" : "Mode: built-in writer";
-  }
   function openAiChatbot(kind, id) {
     const r = id && S[kind] ? S[kind].find((x) => x.id === id) : null;
     chat.last = null; chat.history = []; chat.out = [];
@@ -1454,8 +1385,6 @@ export function initSuite(ctx) {
     $("chatMsgs").innerHTML = "";
     $("chatName").value = chat.ctx.name || "";
     $("chatPhone").value = chat.ctx.phone || "";
-    $("chatSettings").classList.add("hidden");
-    chatMode();
     chatNote(r ? `Hi! I'll write messages for ${chat.ctx.name || "this contact"}. Pick a quick button below or tell me what you need.` : "Hi! I write WhatsApp messages for your business. Pick a quick button below or tell me what you need.");
     if (r && r.total !== undefined) chatSend("Write a payment reminder");
     else setTimeout(() => $("chatInput") && $("chatInput").focus(), 100);
@@ -1530,9 +1459,6 @@ export function initSuite(ctx) {
     closeAiChat: () => { $("aiChatModal").classList.remove("open"); },
     chatSend, chatQuick: (q) => chatSend(q), chatCopy, chatWa,
     chatCtx: (k, v) => { chat.ctx[k] = v; },
-    chatSettings: () => { chatMode(); $("chatKey").value = ""; $("chatModel").value = localStorage.getItem(AI_MODEL) || ""; $("chatSettings").classList.toggle("hidden"); },
-    chatSaveKey: () => { const k = $("chatKey").value.trim(), mdl = $("chatModel").value.trim(); if (k) store(AI_KEY, k); store(AI_MODEL, mdl || null); chatMode(); toast(k ? "Saved. Claude AI mode is on" : "Model saved"); },
-    chatClearKey: () => { store(AI_KEY, null); chatMode(); toast("Key removed. Using the built-in writer"); },
     drop: (kind, stage) => { if (V.drag && V.drag.kind === kind) move(kind, V.drag.id, stage); V.drag = null; },
     mv, delRec, setStage: (k, id, v) => move(k, id, v),
     openLead: (id) => { V.sub = "lead"; V.id = id; renderSuite(true); },
@@ -1542,5 +1468,5 @@ export function initSuite(ctx) {
     clearStage, bsaveAndInvoice, payForm, toInvoice, deduct, remind, qstatus, printDoc, pmSet, paySub, salForm, genPayroll, advForm, advCut, psEdit, markPaid, printSlip, leaveForm, leaveSet,
     ruleForm, ruleToggle, presets, postForm, copyPost, markPosted, blot, tallyPhoto
   };
-  return { start, getDocs: () => S.docs, getLeaves: () => S.leaves, addBillLine };
+  return { start, getDocs: () => S.docs, getLeaves: () => S.leaves };
 }

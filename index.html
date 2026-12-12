@@ -182,16 +182,10 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
             <div class="sb-sec admin-only">Team</div>
             <button id="staffDisplay" class="nav-item hidden" data-modal="staffModal" onclick="UI.open(showStaffModal)" title="Employees"><svg class="ic"><use href="#i-users"/></svg><span class="nav-txt">Employees</span><span id="staffCount" class="nav-count"></span><span id="staffNames" class="hidden">None</span></button>
             <button id="viewAttBtn" class="nav-item hidden" data-modal="attendanceModal" onclick="UI.open(showAttendanceModal)" title="Attendance"><svg class="ic"><use href="#i-calendar-check"/></svg><span class="nav-txt">Attendance</span></button>
-            <button id="movementBtn" class="nav-item hidden" data-modal="movementModal" onclick="UI.open(showMovementModal)" title="Movement Log"><svg class="ic"><use href="#i-footprints"/></svg><span class="nav-txt">Movement Log</span><span id="moveBadge" class="badge-low nav-badge hidden">0</span></button>
-            <button id="geoNavBtn" class="nav-item admin-only" data-go="location" onclick="UI.go('location')" title="Attendance Location"><svg class="ic"><use href="#i-map-pin"/></svg><span class="nav-txt">Attendance Location</span></button>
-            <button id="placesBtn" class="nav-item hidden" onclick="UI.drawer(false); showPlacesModal()" title="Geo-Fence Places"><svg class="ic"><use href="#i-store"/></svg><span class="nav-txt">Geo-Fence Places</span></button>
 
-            <div class="sb-sec">Business</div>
+            <div class="sb-sec admin-only">Business</div>
             <button id="shopBtn" class="nav-item hidden" data-modal="shopModal" onclick="UI.open(SH.open)" title="Reports"><svg class="ic"><use href="#i-chart-column"/></svg><span class="nav-txt">Reports</span></button>
             <button id="suiteBtn" class="nav-item hidden" data-modal="suiteModal" onclick="UI.open(SU.open)" title="Business Suite"><svg class="ic"><use href="#i-rocket"/></svg><span class="nav-txt">Business Suite</span><span id="suiteBadge" class="badge-low nav-badge hidden">0</span></button>
-            <button id="mktBtn" class="nav-item hidden" data-modal="mktModal" onclick="UI.open(MK.open)" title="Marketing"><svg class="ic"><use href="#i-megaphone"/></svg><span class="nav-txt">Marketing</span></button>
-            <button id="studioBtn" class="nav-item hidden" onclick="UI.drawer(false); STUDIO.open()" title="AI Marketing Studio"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-txt">AI Marketing Studio</span></button>
-            <button id="tileBtn" class="nav-item" onclick="UI.drawer(false); SH.openCalc()" title="Tile Calculator"><svg class="ic"><use href="#i-calculator"/></svg><span class="nav-txt">Tile Calculator</span></button>
 
             <div class="sb-sec admin-only">System</div>
             <button id="settingsBtn" class="nav-item hidden" data-modal="settingsModal" onclick="UI.open(showSettingsModal)" title="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-txt">Settings</span></button>
@@ -223,7 +217,6 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
                         <div class="pm-head"><b id="pmName" class="notr"></b><small id="pmMail" class="notr"></small><small id="pmCompany" class="notr"></small></div>
                         <button class="pm-item admin-only" onclick="UI.prof(false); UI.open(showSettingsModal)"><svg class="ic"><use href="#i-settings"/></svg>Company Settings</button>
                         <button class="pm-item admin-only" onclick="UI.prof(false); EQ.openKit()"><svg class="ic"><use href="#i-message-square-plus"/></svg>Social links &amp; messages</button>
-                        <button class="pm-item admin-only" onclick="UI.prof(false); UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Attendance Location</button>
                         <button class="pm-item" onclick="UI.prof(false); UI.openAppearance()"><svg class="ic"><use href="#i-sparkles"/></svg>Appearance &amp; Theme</button>
                         <div class="pm-item pm-theme"><svg class="ic"><use href="#i-sun"/></svg>Theme
                             <span class="seg sm"><button data-theme-pick="light" onclick="UI.setTheme('light')">Light</button><button data-theme-pick="dark" onclick="UI.setTheme('dark')">Dark</button></span></div>
@@ -234,15 +227,9 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
         </header>
 
         <main class="pages">
-            <div id="locBanner" class="loc-banner hidden"><span id="locMsg"></span>
-                <button id="locBtn" class="auth-btn" style="background:var(--primary)" onclick="allowLocation()">📍 Allow location</button>
-                <button id="locHelpBtn" class="auth-btn hidden" style="background:#6c757d" onclick="toggleLocHelp()">How to unblock</button>
-                <div id="locHelp" class="loc-help hidden"></div></div>
-            <div id="trackStatus" class="track-status hidden"></div>
-            <div id="geoWarn" class="card warn-card hidden"></div>
             <div id="empAttCard" class="card att-card hidden">
                 <div class="att-card-txt"><span class="stat-ic tone-green"><svg class="ic"><use href="#i-calendar-check"/></svg></span>
-                    <div><h3>Today's attendance</h3><p class="page-sub">Mark it from inside the shop. Your location is checked.</p><p id="myShift" class="page-sub hidden"></p></div></div>
+                    <div><h3>Today's attendance</h3><p class="page-sub">Mark your In, lunch and Out times for today.</p><p id="myShift" class="page-sub hidden"></p></div></div>
                 <div class="att-card-btns">
                     <button id="markAttBtn" class="att-btn hidden" onclick="markAttendance()">✅ Attendance In</button>
                     <button id="lunchBtn" class="att-btn att-lunch-btn hidden" onclick="startLunch()">🍱 Lunch time</button>
@@ -281,7 +268,7 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
                                 <button class="quick-btn" onclick="UI.quick('in')"><span class="q-ic tone-teal"><svg class="ic"><use href="#i-arrow-down-to-line"/></svg></span>Stock In</button>
                                 <button class="quick-btn" onclick="UI.quick('out')"><span class="q-ic tone-orange"><svg class="ic"><use href="#i-arrow-up-from-line"/></svg></span>Stock Out</button>
                                 <button class="quick-btn" onclick="UI.quick('enquiry')"><span class="q-ic tone-blue"><svg class="ic"><use href="#i-message-square-plus"/></svg></span>Create Enquiry</button>
-                                <button class="quick-btn" onclick="UI.quick('tile')"><span class="q-ic tone-dark"><svg class="ic"><use href="#i-calculator"/></svg></span>Tile Calculator</button>
+                                <button class="quick-btn" onclick="UI.quick('find')"><span class="q-ic tone-dark"><svg class="ic"><use href="#i-search"/></svg></span>Find Product</button>
                                 <button class="quick-btn" onclick="UI.quick('hold')"><span class="q-ic tone-amber"><svg class="ic"><use href="#i-circle-pause"/></svg></span>Hold / Release</button>
                             </div>
                         </div>
@@ -409,47 +396,6 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
                     <div id="invPager" class="pager"></div>
                 </div>
             </section>
-
-            <!-- ATTENDANCE LOCATION (owner) -->
-            <section id="pg-location" class="page hidden">
-                <div class="page-head">
-                    <div><h1>Attendance Location</h1><p class="page-sub">Where employees can mark attendance, and the shop radius for movement tracking</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-ghost" onclick="UI.open(showAttendanceModal)"><svg class="ic"><use href="#i-calendar-check"/></svg>Attendance Log</button>
-                        <button class="btn btn-ghost" onclick="showPlacesModal()"><svg class="ic"><use href="#i-map-pin"/></svg>Shop Radius Places</button>
-                    </div>
-                </div>
-                <div id="geoStatus" class="loc-status"></div>
-                <div class="loc-grid">
-<div id="adminGeoPanel" class="card geo-panel hidden">
-            <h4 style="margin:0 0 10px 0;">📍 Attendance Geo-Fence Configuration</h4>
-            <div class="geo-row">
-                <input id="geoLat" type="number" step="any" placeholder="Latitude">
-                <input id="geoLng" type="number" step="any" placeholder="Longitude">
-                <input id="geoRadius" type="number" placeholder="Radius (m)" value="20">
-                <button onclick="getCurrentLocation()" class="btn btn-ghost">Fetch My Location</button>
-                <button onclick="saveGeoSettings()" class="btn btn-primary">Save Geo-Fence</button>
-            </div>
-            <p class="hint">Tip: 20 m works if the phone has a good GPS signal (accuracy within about 10-15 m). Fetch the location from a phone, outdoors if possible.</p>
-        </div>
-        <div id="adminShopPanel" class="card geo-panel hidden">
-            <h4 style="margin:0 0 10px 0;">🏪 Shop Radius - Employee Movement Tracking</h4>
-            <div class="geo-row">
-                <input id="shopLat" type="number" step="any" placeholder="Shop Latitude">
-                <input id="shopLng" type="number" step="any" placeholder="Shop Longitude">
-                <input id="shopRadius" type="number" placeholder="Radius (m)" value="100">
-                <button onclick="getShopLocation()" class="btn btn-ghost">Fetch My Location</button>
-                <button onclick="saveShopRadius()" class="btn btn-primary">Save Shop Radius</button>
-                <button onclick="disableShopTracking()" class="btn btn-danger">Turn Off</button>
-            </div>
-            <p class="hint">You get an alert at the top right when an employee leaves or re-enters this radius. It works while the employee has this app open on their phone.</p>
-        </div>
-                </div>
-                <div class="card loc-places">
-                    <div class="card-head"><div><h3>More places</h3><p class="page-sub">A second shop or a warehouse can be added as extra places for the shop radius.</p></div>
-                        <button class="btn btn-ghost" onclick="showPlacesModal()"><svg class="ic"><use href="#i-plus"/></svg>Manage places</button></div>
-                </div>
-            </section>
         </main>
 
         <!-- PHONE: bottom menu -->
@@ -532,9 +478,8 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
 <!-- ATTENDANCE MODAL -->
 <div id="attendanceModal" class="modal-overlay as-page">
     <div class="modal-content">
-        <div class="page-head"><div><h1>Attendance</h1><p class="page-sub">Staff Attendance Log with check-in / check-out, hours and location</p></div>
+        <div class="page-head"><div><h1>Attendance</h1><p class="page-sub">Staff Attendance Log with check-in / check-out and hours</p></div>
             <div class="page-actions">
-                <button class="btn btn-ghost admin-only" onclick="UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Location settings</button>
                 <button class="btn btn-ghost" onclick="UI.exportAtt('xlsx')"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Excel</button>
                 <button class="btn btn-ghost" onclick="UI.exportAtt('pdf')"><svg class="ic"><use href="#i-file-text"/></svg>PDF</button>
             </div></div>
@@ -542,7 +487,7 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
         <h4 class="task-sec">Log</h4>
         <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
         <table style="width:100%; color:#333; font-size:14px;">
-            <thead><tr><th>Employee</th><th>In / Out</th><th>Time</th><th>Distance</th></tr></thead>
+            <thead><tr><th>Employee</th><th>In / Out</th><th>Time</th></tr></thead>
             <tbody id="attendanceBody"></tbody>
         </table>
         </div>
@@ -550,32 +495,10 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
     </div>
 </div>
 
-<!-- GEO-FENCE PLACES MODAL -->
-<div id="placesModal" class="modal-overlay">
-    <div class="modal-content" style="width:700px; text-align:left;">
-        <h3>📍 Shop Radius Places</h3>
-        <p class="hint">Add more places for the shop radius (for example a second shop or a warehouse). Employees are tracked against the main shop radius on the dashboard and these places: you get an alert only when an employee is outside all of them. Attendance still uses the main Geo-Fence on the dashboard.</p>
-        <input id="placeName" placeholder="Name of the place (e.g. Warehouse)" style="width:95%">
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <input id="placeLat" type="number" step="any" placeholder="Latitude">
-            <input id="placeLng" type="number" step="any" placeholder="Longitude">
-            <input id="placeRadius" type="number" placeholder="Radius (m)" value="50" style="width:110px">
-        </div>
-        <button onclick="getPlaceLocation()" class="auth-btn" style="background:#6f42c1">Fetch My Location</button>
-        <button id="placeSaveBtn" onclick="savePlace()" class="auth-btn" style="background:var(--primary)">➕ Add Place</button>
-        <div class="table-wrap">
-        <table style="width:100%; color:#333; font-size:0.9em;">
-            <thead><tr><th>Place</th><th>Location</th><th>Radius</th><th></th></tr></thead>
-            <tbody id="placesBody"></tbody>
-        </table></div>
-        <br><button onclick="closePlacesModal()" class="auth-btn" style="width:100%">Close</button>
-    </div>
-</div>
-
 <!-- STAFF MODAL -->
 <div id="staffModal" class="modal-overlay as-page">
     <div class="modal-content" style="width:760px;">
-        <div class="page-head"><div><h1>Employees</h1><p class="page-sub">Your team, today's attendance and where they are</p></div></div>
+        <div class="page-head"><div><h1>Employees</h1><p class="page-sub">Your team and today's attendance</p></div></div>
         <div class="filter-row">
             <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="empSearch" type="search" placeholder="Search employee name or email..." oninput="UI.empSet('q', this.value)"></div>
             <select id="empStatus" onchange="UI.empSet('st', this.value)" title="Today">
@@ -588,23 +511,10 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
         <h4 class="task-sec">All employees</h4>
         <div class="table-wrap">
         <table style="width:100%; color:#333; font-size:0.9em;">
-            <thead><tr><th>#</th><th>Name</th><th>Email / Phone</th><th>Joined</th><th>Location</th><th>Action</th></tr></thead>
+            <thead><tr><th>#</th><th>Name</th><th>Email / Phone</th><th>Joined</th><th>Action</th></tr></thead>
             <tbody id="staffTableBody"></tbody>
         </table></div>
         <br><button onclick="closeStaffModal()" class="auth-btn" style="width:100%">Close</button>
-    </div>
-</div>
-
-<!-- MOVEMENT MODAL -->
-<div id="movementModal" class="modal-overlay as-page">
-    <div class="modal-content" style="width:650px;">
-        <div class="page-head"><div><h1>Movement Log</h1><p class="page-sub">Employee Movement Log: when an employee leaves or enters the shop radius</p></div></div>
-        <div id="presenceList" style="text-align:left; margin-bottom:12px;"></div>
-        <table style="width:100%; color:#333; font-size:0.85em;">
-            <thead><tr><th>Employee</th><th>Event</th><th>Time</th><th>Distance</th></tr></thead>
-            <tbody id="movementBody"></tbody>
-        </table>
-        <br><button onclick="closeMovementModal()" class="auth-btn" style="width:100%">Close</button>
     </div>
 </div>
 
@@ -763,25 +673,6 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
     </div>
 </div>
 
-<!-- 🧮 TILE CALCULATOR -->
-<div id="tileModal" class="modal-overlay">
-    <div class="modal-content" style="width:700px; text-align:left;">
-        <h3 style="text-align:center">🧮 Tile Calculator</h3>
-        <div id="tileBody"></div>
-        <br><button onclick="SH.closeCalc()" class="auth-btn" style="width:100%">Close</button>
-    </div>
-</div>
-
-<!-- 🎬 MARKETING (owner) -->
-<div id="mktModal" class="modal-overlay as-page" style="z-index:2090">
-    <div class="modal-content suite-content" style="text-align:left;">
-        <h3 style="text-align:center">🎬 Marketing</h3>
-        <div id="mktTabs" class="stabs"></div>
-        <div id="mktBody"></div>
-        <br><button onclick="MK.close()" class="auth-btn" style="width:100%">Close</button>
-    </div>
-</div>
-
 <!-- 🔔 NOTIFICATIONS (owner) -->
 <div id="noteModal" class="modal-overlay" style="z-index:2120">
     <div class="modal-content" style="width:760px; text-align:left;">
@@ -857,17 +748,7 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
     <div class="modal-content chat-modal">
         <div class="chat-head">
             <div class="wa-dot"></div><h4>🤖 WhatsApp Message Writer</h4>
-            <button class="btn-sm" style="margin-left:auto; background:#6c757d" title="Settings" onclick="SU.chatSettings()">⚙</button>
-            <button class="btn-sm" style="background:#dc3545" onclick="SU.closeAiChat()">✖</button>
-        </div>
-        <div id="chatSettings" class="chat-settings hidden">
-            <b>Optional: use Claude AI for even smarter messages.</b> Paste your own Anthropic API key. It is saved only in this browser.
-            Without a key the built-in writer is used, which always works and is free.
-            <input id="chatKey" type="password" placeholder="Anthropic API key (sk-ant-...)" autocomplete="off">
-            <input id="chatModel" placeholder="Model (default claude-haiku-5-5)">
-            <button class="btn-sm" style="background:var(--primary)" onclick="SU.chatSaveKey()">Save</button>
-            <button class="btn-sm" style="background:#6c757d" onclick="SU.chatClearKey()">Remove key</button>
-            <span id="chatMode" class="hint"></span>
+            <button class="btn-sm" style="margin-left:auto; background:#dc3545" onclick="SU.closeAiChat()">✖</button>
         </div>
         <div class="chat-fields">
             <input id="chatName" placeholder="Customer name" oninput="SU.chatCtx('name', this.value)">
@@ -919,7 +800,7 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
 <!-- COMPANY SETTINGS -->
 <div id="settingsModal" class="modal-overlay as-page">
     <div class="modal-content" style="width:760px; text-align:left;">
-        <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Company Settings, appearance and attendance location</p></div></div>
+        <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Company Settings and appearance</p></div></div>
         <h4 class="task-sec">Company</h4>
         <label class="task-label">Your current admin password (needed for every change)</label>
         <input id="setCurPass" type="password" placeholder="Current admin password" autocomplete="off" style="width:95%">
@@ -947,9 +828,6 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
         <p class="hint">Your own colours: they change only what you see, in this company, on every device you log in on. Employees choose their own in the profile menu → Appearance &amp; Theme. The language is chosen with the 🌐 switch at the top.</p>
         <div id="themeHostSettings"></div>
 
-        <h4 class="task-sec">Attendance location</h4>
-        <p class="hint">The geo-fence for Attendance In / Out and the shop radius for employee movement tracking.</p>
-        <button class="btn btn-primary" onclick="UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Open attendance location settings</button>
 
         <br><button onclick="closeSettingsModal()" class="auth-btn" style="width:100%">Close</button>
     </div>
@@ -995,9 +873,8 @@ try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.d
         </div>
         <button class="btn-primary" onclick="EQ.saveKit()">💾 Save message settings</button>
 
-        <h4 class="task-sec">🤖 Photo reading (memo scan, products from a photo, Tally bills)</h4>
-        <p id="aiStatus" style="margin:4px 0"></p>
-        <p class="hint">Photo reading is switched on and managed by the developer. Contact the developer to turn it on or off.</p>
+        <h4 class="task-sec">📷 Photo reading (memo scan, products from a photo, Tally bills)</h4>
+        <p class="hint">Photos are read by the free reader on the phone itself. It works best on clear, printed bills.</p>
         <br><br><button onclick="EQ.closeKit()" class="auth-btn" style="width:100%">Close</button>
     </div>
 </div>

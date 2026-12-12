@@ -14,12 +14,10 @@ import {
   getDocs, query, where, orderBy, serverTimestamp, onSnapshot, runTransaction, writeBatch, deleteField
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { initSuite } from "./suite.js?v=20261212-4";
-import { initEnquiry, compressImage, claudeCall, AI_DEFAULT_MODEL } from "./enquiry.js?v=20261212-4";
+import { initEnquiry, compressImage } from "./enquiry.js?v=20261212-4";
 import { initI18n } from "./i18n.js?v=20261212-4";
-import { initShop, lotSummary, lotLabel, tileInfo, attDays, shiftFor, hm, SHOP_DEFAULTS, deadStock } from "./shop.js?v=20261212-4";
-import { initMarketing } from "./marketing.js?v=20261212-4";
+import { initShop, lotSummary, lotLabel, tileInfo, attDays, shiftFor, hm, SHOP_DEFAULTS } from "./shop.js?v=20261212-4";
 import { initUI, stockStatus } from "./ui.js?v=20261212-4";
-import { initStudio } from "./studio.js?v=20261212-4";
 import { pdfItems, parseOcrLines } from "./pdfstock.js?v=20261212-4";
 
 const firebaseConfig = {
@@ -52,9 +50,6 @@ let unsubs = [];
 let devActive = false;
 let staffList = [];
 let historyList = []; // owner: stock history, used by the reports (last sold, day report)
-let movementsList = []; // owner: employees leaving / entering the shop radius (for 🔔 notifications)
-let trackPlace = "", trackWatchId = null, trackState = null, trackPending = 0, trackBusy = false, wakeLock = null;
-let unreadMoves = 0;
 
 /* ---------- HELPERS ---------- */
 const $ = (id) => document.getElementById(id);
@@ -198,13 +193,10 @@ const CLOSE_FN = {
   kitModal: () => { if (!window.EQ) return false; window.EQ.closeKit(); return true; },
   aiChatModal: () => { if (!window.SU) return false; window.SU.closeAiChat(); return true; },
   noteModal: () => { if (!window.SH) return false; window.SH.closeNotes(); return true; },
-  tileModal: () => { if (!window.SH) return false; window.SH.closeCalc(); return true; },
   shopModal: () => { if (!window.SH) return false; window.SH.close(); return true; },
-  mktModal: () => { if (!window.MK) return false; window.MK.close(); return true; },
   suiteModal: () => { if (!window.SU) return false; window.SU.close(); return true; },
   myWorkModal: () => { if (!window.SU) return false; window.SU.closeMy(); return true; },
   photoModal: () => { window.closePhotoModal(); return true; },
-  placesModal: () => { window.closePlacesModal(); return true; },
   empTaskModal: () => { window.closeEmpTaskModal(); return true; }
 };
 function appBack(opts) {
@@ -221,9 +213,7 @@ function appBack(opts) {
     else $(top).classList.remove("open");
     return true;
   }
-  // the Marketing Studio (full screen): its dialog, selection, then the Studio itself
-  if (window.STUDIO && window.STUDIO.isOpen()) return window.STUDIO.escape();
-  // inside the app: Inventory / Attendance Location -> Dashboard first
+  // inside the app: Inventory -> Dashboard first
   if (pageStack[pageStack.length - 1] === "app" && window.__uiBack && window.__uiBack()) return true;
   if (opts && opts.esc && pageStack[pageStack.length - 1] === "app") return false; // Escape never logs out of the dashboard
   if (pageStack.length > 1) {
@@ -260,7 +250,7 @@ document.addEventListener("keydown", (e) => {
   if (appBack({ esc: true })) e.preventDefault();
 });
 
-function stopListeners() { unsubs.forEach((u) => u()); unsubs = []; stopTracking(); }
+function stopListeners() { unsubs.forEach((u) => u()); unsubs = []; }
 
 /* ---------- AUTH STATE ---------- */
 onAuthStateChanged(auth, async (user) => {
@@ -464,7 +454,7 @@ window.createCompany = async function () {
     await setDoc(dirRef, { companyId: id, companyName, ownerUid: uid });
     const payload = {
       companyName, companyNameLower: companyName.toLowerCase(),
-      ownerUid: uid, geo: null, shopGeo: null, createdAt: serverTimestamp()
+      ownerUid: uid, createdAt: serverTimestamp()
     };
     await setDoc(compRef, payload);
     await setDoc(doc(db, "companies", id, "private", "access"), {
@@ -633,8 +623,8 @@ function openDashboard() {
   $("roleBadge").innerText = currentRole;
 
   const admin = currentRole === "ADMIN";
-  // Admin-only controls: history, attendance log, geo-fence, Excel import
-  ["staffDisplay", "viewAttBtn", "adminGeoPanel", "adminShopPanel", "movementBtn", "taskMgmtBtn", "suiteBtn", "placesBtn", "settingsBtn", "historyBtn", "importBtn", "templateBtn", "studioBtn"].forEach(admin ? show : hide);
+  // Admin-only controls: history, attendance log, Excel import
+  ["staffDisplay", "viewAttBtn", "taskMgmtBtn", "suiteBtn", "settingsBtn", "historyBtn", "importBtn", "templateBtn"].forEach(admin ? show : hide);
   if (!admin) closeHistoryModal();
   admin ? hide("markAttBtn") : show("markAttBtn");
   admin ? hide("markOutBtn") : show("markOutBtn");
@@ -643,27 +633,15 @@ function openDashboard() {
   admin ? hide("myWorkBtn") : show("myWorkBtn");
   admin ? show("shopBtn") : hide("shopBtn");
   admin ? show("noteBtn") : hide("noteBtn");
-  admin ? show("mktBtn") : hide("mktBtn");
 
-  if (admin && companyData.geo) {
-    $("geoLat").value = companyData.geo.lat;
-    $("geoLng").value = companyData.geo.lng;
-    $("geoRadius").value = companyData.geo.radius;
-  }
-  if (admin && companyData.shopGeo) {
-    $("shopLat").value = companyData.shopGeo.lat;
-    $("shopLng").value = companyData.shopGeo.lng;
-    $("shopRadius").value = companyData.shopGeo.radius;
-  }
   startRealtime();
   startTasks();
   suite.start();
   enquiry.start();
   shop.start();
-  marketing.start();
   ui.start();
   if (!admin) {
-    startTracking(); watchMembership(); checkLocationAccess(); refreshAttendanceButton();
+    watchMembership(); refreshAttendanceButton();
     const h = setInterval(refreshAttendanceButton, 300000); // a new day: the button works again
     unsubs.push(() => clearInterval(h));
   }
@@ -672,23 +650,14 @@ function openDashboard() {
 function startRealtime() {
   stopListeners();
   const base = ["companies", companyID];
-  unreadMoves = 0;
-  updateMoveBadge();
 
-  // extra attendance places added by the owner
-  unsubs.push(onSnapshot(collection(db, ...base, "places"), (snap) => {
-    placesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderPlaces();
-  }, (e) => console.error("Places listener:", e)));
-
-  // live company settings (so a changed shop radius reaches employees immediately)
+  // live company settings (so a changed company name shows straight away)
   unsubs.push(onSnapshot(doc(db, ...base), (s) => {
     if (s.exists()) {
       companyData = { ...companyData, ...s.data() };
       if ($("companyTitle")) $("companyTitle").innerText = companyData.companyName || "";
       if ($("tbCompany")) $("tbCompany").innerText = companyData.companyName || "";
       ui.refresh();
-      if (currentRole === "EMPLOYEE") updateTrackNow();
     }
   }, (e) => console.error("Company listener:", e)));
 
@@ -712,30 +681,9 @@ function startRealtime() {
       const names = staffList.map((s) => escapeHTML(s.name));
       $("staffNames").innerHTML = names.length ? names.join(", ") : "None";
       if ($("staffCount")) $("staffCount").innerText = staffList.length || "";
-      renderPresence();
+      renderStaffTable();
       ui.refresh();
     }, (e) => console.error("Staff listener:", e)));
-
-    // employee left / entered shop radius events
-    let firstMoveSnap = true;
-    unsubs.push(onSnapshot(query(collection(db, ...base, "movements"), orderBy("time", "desc")), (snap) => {
-      movementsList = snap.docs.map((d) => d.data());
-      setTimeout(() => shop.bump(), 0);
-      $("movementBody").innerHTML = snap.docs.map((d) => {
-        const m = d.data();
-        const left = m.type === "LEFT";
-        return `<tr><td>${escapeHTML(m.name)}</td>
-          <td><span class="${left ? "badge-low" : "badge-in"}">${left ? "LEFT radius" : "ENTERED radius"}</span>${m.place && m.place !== "Shop" ? "<br><small>" + escapeHTML(m.place) + "</small>" : ""}</td>
-          <td>${fmtTime(m.time)}</td><td>${Math.round(m.distance ?? 0)} m${m.note ? " <small>(" + escapeHTML(m.note) + ")</small>" : ""}</td></tr>`;
-      }).join("") || '<tr><td colspan="4">No movement recorded yet</td></tr>';
-
-      if (!firstMoveSnap) {
-        snap.docChanges().forEach((c) => {
-          if (c.type === "added" && !c.doc.metadata.hasPendingWrites) notifyMovement(c.doc.data());
-        });
-      }
-      firstMoveSnap = false;
-    }, (e) => console.error("Movement listener:", e)));
 
     const onAtt = (snap) => {
       lastAttSnap = snap;
@@ -750,8 +698,6 @@ function startRealtime() {
       $("attendanceBody").innerHTML = snap.docs.map((d) => {
         const a = d.data(), out = a.type === "OUT";
         const t = a.time?.toDate ? fmtDT(a.time.toDate()) : "";
-        const dist = a.distance !== undefined && a.distance !== null
-          ? Math.round(a.distance) + " m" + (a.accuracy ? " (±" + Math.round(a.accuracy) + ")" : "") : "-";
         let worked = "";
         const tin = inTimes[a.uid + "_" + a.date], fl = flags[a.uid + "_" + a.date];
         if (out && tin && a.time?.toDate) {
@@ -762,7 +708,7 @@ function startRealtime() {
         if (!out && fl && fl.late) worked += `<div class="late-tag">⚠ Late: ${Math.floor(fl.lateMin / 60)}h ${fl.lateMin % 60}m</div>`;
         if (!out && fl && fl.lunchAt) worked += `<div class="ot-tag">🍱 Lunch: ${clock(new Date(fl.lunchAt))} – ${clock(new Date(fl.lunchAt + LUNCH_MS))}</div>`;
         const badge = out ? `<span class="att-tag att-out">Attendance Out</span>` : `<span class="att-tag att-in">Attendance In</span>`;
-        return `<tr><td>${escapeHTML(a.name)}</td><td>${badge}${worked}</td><td>${t}</td><td>${dist}</td></tr>`;
+        return `<tr><td>${escapeHTML(a.name)}</td><td>${badge}${worked}</td><td>${t}</td></tr>`;
       }).join("");
     };
     unsubs.push(onSnapshot(query(collection(db, ...base, "attendance"), orderBy("time", "desc")), onAtt, (e) => console.error("Attendance listener:", e)));
@@ -1195,67 +1141,7 @@ window.closeHistoryModal = () => $("historyModal").classList.remove("open");
 window.showAttendanceModal = () => { if (currentRole === "ADMIN") $("attendanceModal").classList.add("open"); };
 window.closeAttendanceModal = () => $("attendanceModal").classList.remove("open");
 
-/* ---------- ATTENDANCE + GEO-FENCE ---------- */
-function distanceMeters(lat1, lon1, lat2, lon2) {
-  const R = 6371000, rad = (x) => (x * Math.PI) / 180;
-  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
-    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-// GPS readings jitter by 10-30 m, especially at first fix. Instead of trusting the first
-// reading, watch for a few seconds and keep the MOST ACCURATE one.
-function getPosition({ targetAccuracy = 15, maxWait = 12000 } = {}) {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error("Geolocation not supported"));
-    let best = null, done = false, watchId, timer;
-
-    const finish = () => {
-      if (done) return;
-      done = true;
-      navigator.geolocation.clearWatch(watchId);
-      clearTimeout(timer);
-      best ? resolve(best) : reject(new Error("Could not get your location. Turn on GPS and allow location access."));
-    };
-
-    watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
-        if (best.coords.accuracy <= targetAccuracy) finish();
-      },
-      (e) => { if (!best) { done = true; navigator.geolocation.clearWatch(watchId); clearTimeout(timer); reject(Object.assign(new Error("Location Error: " + e.message), { code: e.code })); } },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: maxWait }
-    );
-    timer = setTimeout(finish, maxWait);
-  });
-}
-
-async function fetchInto(latId, lngId) {
-  try {
-    loading(true);
-    toast("Getting precise location... stay still for a few seconds");
-    const p = await getPosition({ targetAccuracy: 10, maxWait: 15000 });
-    $(latId).value = p.coords.latitude;
-    $(lngId).value = p.coords.longitude;
-    toast(`Location fetched (accuracy ±${Math.round(p.coords.accuracy)} m)` +
-      (p.coords.accuracy > 25 ? " - weak signal! Move outdoors and fetch again before saving" : ""));
-  } catch (err) { toast(err.message); }
-  finally { loading(false); }
-}
-window.getCurrentLocation = () => fetchInto("geoLat", "geoLng");
-window.getShopLocation = () => fetchInto("shopLat", "shopLng");
-
-window.saveGeoSettings = async function () {
-  const lat = parseFloat($("geoLat").value), lng = parseFloat($("geoLng").value);
-  const radius = parseFloat($("geoRadius").value);
-  if (isNaN(lat) || isNaN(lng) || isNaN(radius) || radius <= 0) return toast("Enter valid latitude, longitude and radius");
-  try {
-    await updateDoc(doc(db, "companies", companyID), { geo: { lat, lng, radius } });
-    companyData.geo = { lat, lng, radius };
-    toast("Geo-fence saved");
-  } catch (err) { console.error(err); toast(err.message); }
-};
-
+/* ---------- ATTENDANCE ---------- */
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
 const attendanceRef = () => doc(db, "companies", companyID, "attendance", `${currentUser.uid}_${todayKey()}`);
 // Attendance Out is its own record next to the In record:  userId_date_out  (also once per day)
@@ -1346,29 +1232,6 @@ window.startLunch = async function () {
   } finally { loading(false); }
 };
 
-// GPS reading + geo-fence check, shared by Attendance In and Attendance Out. Returns null (after a message) if not allowed.
-async function readShopLocation() {
-  toast("Getting precise location... stay still for a few seconds");
-  const pos = await getPosition({ targetAccuracy: 10, maxWait: 15000 });
-  const acc = pos.coords.accuracy;
-  // a small fence is only meaningful if the reading itself is reasonably precise
-  if (acc > 30) {
-    toast(`GPS signal too weak (±${Math.round(acc)} m). Move near a window or outdoors, keep GPS on, and try again.`);
-    return null;
-  }
-  const fresh = (await getDoc(doc(db, "companies", companyID))).data(); // latest geo-fence
-  let distance = null;
-  if (fresh && fresh.geo) {
-    distance = distanceMeters(pos.coords.latitude, pos.coords.longitude, fresh.geo.lat, fresh.geo.lng);
-    // both the saved point and this reading have GPS error, so allow for it
-    if (distance > fresh.geo.radius + acc) {
-      toast(`You are about ${Math.round(distance)} m away (allowed ${fresh.geo.radius} m + GPS error ±${Math.round(acc)} m).`);
-      return null;
-    }
-  }
-  return { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: acc, distance };
-}
-
 window.markAttendance = async function () {
   try {
     loading(true);
@@ -1379,13 +1242,10 @@ window.markAttendance = async function () {
       refreshAttendanceButton();
       return toast("Your Attendance In is already marked today. You can mark it again tomorrow.");
     }
-    const loc = await readShopLocation();
-    if (!loc) return;
     await setDoc(attendanceRef(), {
       type: "IN",
       name: displayName || contactOf(currentUser) || "Employee",
       uid: currentUser.uid,
-      ...loc,
       date: todayKey(),
       time: serverTimestamp()
     });
@@ -1393,7 +1253,6 @@ window.markAttendance = async function () {
     refreshAttendanceButton();
   } catch (err) {
     console.error(err);
-    if (err.code === 1) handleLocDenied();
     toast(err.code === "permission-denied" ? "Your Attendance In is already marked today." : err.message);
   } finally { loading(false); }
 };
@@ -1410,13 +1269,10 @@ window.markAttendanceOut = async function () {
       return toast("Your Attendance Out is already marked today.");
     }
     if (!(await askConfirm("Mark Attendance Out now? Do this only when you are leaving the shop after your shift. It can be marked once a day."))) return;
-    const loc = await readShopLocation();
-    if (!loc) return;
     await setDoc(attendanceOutRef(), {
       type: "OUT",
       name: displayName || contactOf(currentUser) || "Employee",
       uid: currentUser.uid,
-      ...loc,
       date: todayKey(),
       time: serverTimestamp()
     });
@@ -1424,309 +1280,19 @@ window.markAttendanceOut = async function () {
     refreshAttendanceButton();
   } catch (err) {
     console.error(err);
-    if (err.code === 1) handleLocDenied();
     toast(err.code === "permission-denied" ? "Your Attendance Out is already marked today (or Attendance In is missing)." : err.message);
   } finally { loading(false); }
 };
-
-/* ---------- EXTRA GEO-FENCE PLACES (owner) ---------- */
-let placesList = [], editPlaceId = null;
-function renderPlaces() {
-  const el = $("placesBody");
-  if (!el) return;
-  el.innerHTML = placesList.length ? placesList.map((p) => `<tr><td><b>${escapeHTML(p.name)}</b></td>
-    <td>${Number(p.lat).toFixed(5)}, ${Number(p.lng).toFixed(5)}</td><td>${escapeHTML(p.radius)} m</td>
-    <td style="white-space:nowrap"><button class="edit-btn" onclick="editPlace('${escapeHTML(p.id)}')">✏</button>
-    <button class="bin" onclick="deletePlace('${escapeHTML(p.id)}')">🗑</button></td></tr>`).join("")
-    : '<tr><td colspan="4">No extra places yet</td></tr>';
-}
-function resetPlaceForm() {
-  editPlaceId = null;
-  ["placeName", "placeLat", "placeLng"].forEach((i) => ($(i).value = ""));
-  $("placeRadius").value = 50;
-  $("placeSaveBtn").innerText = "➕ Add Place";
-}
-window.showPlacesModal = () => { if (currentRole !== "ADMIN") return; renderPlaces(); $("placesModal").classList.add("open"); };
-window.closePlacesModal = () => $("placesModal").classList.remove("open");
-window.getPlaceLocation = () => fetchInto("placeLat", "placeLng");
-window.savePlace = async function () {
-  const name = normalizeString($("placeName").value);
-  const lat = parseFloat($("placeLat").value), lng = parseFloat($("placeLng").value), radius = parseFloat($("placeRadius").value);
-  if (!name) return toast("Enter the name of the place");
-  if (isNaN(lat) || isNaN(lng) || isNaN(radius) || radius <= 0) return toast("Enter a valid latitude, longitude and radius");
-  try {
-    loading(true);
-    const data = { name, lat, lng, radius, updatedAt: serverTimestamp() };
-    if (editPlaceId) await updateDoc(doc(db, "companies", companyID, "places", editPlaceId), data);
-    else await addDoc(collection(db, "companies", companyID, "places"), { ...data, createdAt: serverTimestamp() });
-    toast(editPlaceId ? "Place updated" : "Place added");
-    resetPlaceForm();
-  } catch (err) { console.error(err); toast("Could not save place: " + err.message); }
-  finally { loading(false); }
-};
-window.editPlace = (id) => {
-  const p = placesList.find((x) => x.id === id);
-  if (!p) return;
-  editPlaceId = id;
-  $("placeName").value = p.name; $("placeLat").value = p.lat; $("placeLng").value = p.lng; $("placeRadius").value = p.radius;
-  $("placeSaveBtn").innerText = "💾 Update Place";
-};
-window.deletePlace = async (id) => {
-  const p = placesList.find((x) => x.id === id);
-  if (!p || !(await askConfirm(`Delete the place "${p.name}"? Employees will no longer be able to mark attendance there.`))) return;
-  try { await deleteDoc(doc(db, "companies", companyID, "places", id)); toast("Place deleted"); if (editPlaceId === id) resetPlaceForm(); }
-  catch (err) { console.error(err); toast(err.message); }
-};
-
-
-
-/* ---------- SHOP RADIUS (employee movement tracking) ---------- */
-window.saveShopRadius = async function () {
-  const lat = parseFloat($("shopLat").value), lng = parseFloat($("shopLng").value);
-  const radius = parseFloat($("shopRadius").value);
-  if (isNaN(lat) || isNaN(lng) || isNaN(radius) || radius <= 0) return toast("Enter valid latitude, longitude and radius");
-  try {
-    await updateDoc(doc(db, "companies", companyID), { shopGeo: { lat, lng, radius } });
-    companyData.shopGeo = { lat, lng, radius };
-    toast("Shop radius saved. Employees are now tracked against it.");
-  } catch (err) { console.error(err); toast(err.message); }
-};
-
-window.disableShopTracking = async function () {
-  try {
-    await updateDoc(doc(db, "companies", companyID), { shopGeo: null });
-    companyData.shopGeo = null;
-    ["shopLat", "shopLng"].forEach((i) => ($(i).value = ""));
-    toast("Employee tracking turned off");
-  } catch (err) { console.error(err); toast(err.message); }
-};
-
-/* ---------- EMPLOYEE SIDE: watch position, log LEFT / ENTERED ----------
-   Works only while the employee has this page open (browsers pause web pages in the background). */
-function setTrackStatus(text) { const el = $("trackStatus"); if (el) { el.innerText = text; show("trackStatus"); } }
-
-function startTracking() {
-  stopTracking();
-  if (currentRole !== "EMPLOYEE") return;
-  if (!navigator.geolocation) return setTrackStatus("📍 Location is not supported on this device");
-  trackState = null; trackPending = 0;
-  trackWatchId = navigator.geolocation.watchPosition((p) => { hide("locBanner"); onTrackPosition(p); },
-    (e) => {
-      setTrackStatus("📍 Location error: " + e.message + ". Allow location access to continue.");
-      if (e.code === 1) handleLocDenied();
-    },
-    { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
-  requestWakeLock();
-  setTrackStatus("📍 Starting location tracking...");
-}
-
-
-/* ---------- LOCATION ACCESS (employees) ----------
-   - permission "prompt"  : the button makes the browser show its Allow popup (same popup as the first login)
-   - permission "denied"  : the browser itself refuses to show the popup again, so the person must switch it on once
-                            in the browser's site settings. The page says so and carries on by itself afterwards.      */
-function setLocBanner(msg, mode) { // mode: "ask" or "blocked"
-  const m = $("locMsg"); if (m) m.innerText = msg;
-  const b = $("locBtn"); if (b) b.innerText = mode === "blocked" ? "🔄 I allowed it, check again" : "📍 Allow location";
-  const hb = $("locHelpBtn"); if (hb) hb.classList.toggle("hidden", mode !== "blocked");
-  if (mode !== "blocked") hide("locHelp");
-  show("locBanner");
-}
-const showLocBanner = (msg) => setLocBanner(msg, "ask");
-
-function locHelpText() {
-  const ua = navigator.userAgent || "";
-  if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|WhatsApp/i.test(ua)) return "This page is open inside another app. Open it in Chrome or Safari, then allow location.";
-  if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone: tap the “aA” icon in the address bar > Website Settings > Location > Allow. Also check Settings > Privacy > Location Services is On.";
-  if (/Android/i.test(ua)) return "Android: tap the lock (or ⓘ) icon next to the web address > Permissions > Location > Allow. Also make sure the phone's Location is switched on.";
-  return "Click the lock icon next to the web address > Site settings (or Permissions) > Location > Allow.";
-}
-function showLocBlocked(openHelp) {
-  setLocBanner("Your browser has blocked location for this website, so it cannot show the Allow popup again.", "blocked");
-  const h = $("locHelp"); if (h) h.innerText = locHelpText();
-  if (openHelp) show("locHelp");
-}
-async function locState() {
-  try { return (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) { return "unknown"; }
-}
-async function handleLocDenied() { // something reported "denied": work out whether the popup can still be shown
-  if ((await locState()) === "denied") showLocBlocked(); else showLocBanner("Please allow location access to mark attendance.");
-}
-window.toggleLocHelp = () => { const h = $("locHelp"); if (h) h.classList.toggle("hidden"); };
-
-async function checkLocationAccess() {
-  if (currentRole !== "EMPLOYEE" || !navigator.geolocation) return;
-  if (!window.isSecureContext) return showLocBanner("Location only works on a secure address. Please open this website with https://");
-  if (!navigator.permissions || !navigator.permissions.query) return;
-  try {
-    const perm = await navigator.permissions.query({ name: "geolocation" });
-    const apply = () => {
-      if (perm.state === "granted") { hide("locBanner"); if (trackWatchId === null && currentRole === "EMPLOYEE") startTracking(); }
-      else if (perm.state === "denied") showLocBlocked();
-      else showLocBanner("Please allow location access to mark attendance.");
-    };
-    perm.onchange = apply; // reacts the moment the person changes the setting in the browser
-    apply();
-  } catch (e) { /* older browsers: the banner shows when an error happens */ }
-}
-// coming back from the browser settings: check again without any tap
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && currentRole === "EMPLOYEE" && $("locBanner") && !$("locBanner").classList.contains("hidden")) checkLocationAccess();
-});
-
-window.allowLocation = async function () {
-  if (!navigator.geolocation) return toast("This device does not support location");
-  if (!window.isSecureContext) return showLocBanner("Location only works on a secure address. Please open this website with https://");
-
-  const state = await locState();
-  if (state === "denied") return showLocBlocked(true); // no popup is possible: say what to do, and keep checking
-  if (state === "granted") { hide("locBanner"); if (trackWatchId === null) startTracking(); }
-
-  // "prompt" (or unknown): this call makes the browser show its Allow popup, exactly like the first login
-  const t0 = Date.now();
-  if (state !== "granted") setLocBanner("Please tap “Allow” in the browser popup…", "ask");
-  navigator.geolocation.getCurrentPosition(
-    () => { hide("locBanner"); toast("Location allowed"); if (trackWatchId === null) startTracking(); },
-    async (e) => {
-      if (e.code === 1) {
-        const instant = Date.now() - t0 < 600; // answered too fast for a person: the browser refused without asking
-        if (instant || (await locState()) === "denied") showLocBlocked(true);
-        else showLocBanner("Location was not allowed. Tap Allow location, then choose Allow in the popup.");
-      } else if (e.code === 2) showLocBanner("The phone's location (GPS) is switched off or unavailable. Turn it on, then tap Allow location.");
-      else showLocBanner("Getting the location is taking too long. Tap Allow location to try again.");
-    },
-    { enableHighAccuracy: false, timeout: 30000, maximumAge: 0 });
-};
-
-function stopTracking() {
-  if (trackWatchId !== null) { navigator.geolocation.clearWatch(trackWatchId); trackWatchId = null; }
-  releaseWakeLock();
-  hide("trackStatus");
-  hide("locBanner");
-}
-
-let lastTrackPos = null;
-function updateTrackNow() { if (lastTrackPos) onTrackPosition(lastTrackPos); }
-
-// every zone an employee may be in: the main shop radius + the extra places the owner added with the top-right Geo-Fence button
-function trackZones() {
-  const z = [];
-  const g = companyData && companyData.shopGeo;
-  if (g) z.push({ name: "Shop", lat: g.lat, lng: g.lng, radius: g.radius });
-  placesList.forEach((p) => z.push({ name: p.name, lat: p.lat, lng: p.lng, radius: p.radius }));
-  return z;
-}
-// nearest zone (by how far outside its edge the person is). GPS error is used as a safety margin before calling someone "outside".
-function evalZones(zones, lat, lng, acc) {
-  let best = null;
-  zones.forEach((z) => {
-    const d = distanceMeters(lat, lng, z.lat, z.lng), over = d - z.radius;
-    if (!best || over < best.over) best = { name: z.name, d, over };
-  });
-  return { name: best.name, d: best.d, inside: best.over <= 0, outsideSure: best.over - acc > 0 };
-}
-
-async function onTrackPosition(pos) {
-  lastTrackPos = pos;
-  const zones = trackZones();
-  if (!zones.length) { trackState = null; return setTrackStatus("📍 Tracking is off (the owner has not set a shop radius)"); }
-  const acc = pos.coords.accuracy;
-  if (acc > 50) return setTrackStatus(`📍 Waiting for a better GPS signal (±${Math.round(acc)} m)`);
-  if (trackBusy) return;
-  trackBusy = true;
-  try {
-    const r = evalZones(zones, pos.coords.latitude, pos.coords.longitude, acc);
-
-    if (trackState === null) {
-      // first reading: compare with the last saved state so reloads don't create duplicate events
-      const computed = r.outsideSure ? "OUT" : "IN";
-      let stored = null;
-      try { stored = (await getDoc(doc(db, "companies", companyID, "staff", currentUser.uid))).data()?.presence ?? null; } catch (e) {}
-      trackState = computed;
-      if (computed === "IN") trackPlace = r.name;
-      if (stored !== computed && !(stored === null && computed === "IN")) {
-        await logMovement(computed, r.d, acc, stored === null ? "outside when app opened" : "", computed === "IN" ? r.name : "");
-      }
-    } else {
-      // Needs 2 readings in a row to change state, and uses GPS error as margin, to avoid false alerts.
-      // Being inside ANY zone counts as inside, so walking from the shop to another added place is not a "left" alert.
-      const want = trackState === "IN" ? (r.outsideSure ? "OUT" : "IN") : (r.inside ? "IN" : "OUT");
-      if (want === trackState) { trackPending = 0; if (want === "IN") trackPlace = r.name; }
-      else if (++trackPending >= 2) {
-        const placeForLog = want === "IN" ? r.name : trackPlace;
-        trackState = want; trackPending = 0;
-        if (want === "IN") trackPlace = r.name;
-        await logMovement(want, r.d, acc, "", placeForLog);
-      }
-    }
-    setTrackStatus(`📍 Tracking on: you are ${trackState === "IN" ? "inside" : "outside"} the shop radius${trackState === "IN" && zones.length > 1 ? " (" + trackPlace + ")" : ""} - ${Math.round(r.d)} m from ${r.name}`);
-  } finally { trackBusy = false; }
-}
-
-async function logMovement(state, distance, accuracy, note, place) {
-  try {
-    await addDoc(collection(db, "companies", companyID, "movements"), {
-      uid: currentUser.uid, name: displayName || contactOf(currentUser) || "Employee",
-      type: state === "OUT" ? "LEFT" : "ENTERED", distance, accuracy, note, place: place || "", time: serverTimestamp()
-    });
-    await setDoc(doc(db, "companies", companyID, "staff", currentUser.uid),
-      { presence: state, presenceAt: serverTimestamp() }, { merge: true });
-  } catch (err) { console.error("Movement log error:", err); }
-}
-
-async function requestWakeLock() {
-  try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
-}
-function releaseWakeLock() { try { wakeLock?.release(); } catch (e) {} wakeLock = null; }
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && trackWatchId !== null) requestWakeLock();
-});
-
-/* ---------- ADMIN SIDE: alerts + movement log ---------- */
-function fmtTime(t) { return fmtDT(t?.toDate ? t.toDate() : new Date()); }
-
-function updateMoveBadge() {
-  const b = $("moveBadge");
-  if (!b) return;
-  b.innerText = unreadMoves;
-  unreadMoves > 0 ? b.classList.remove("hidden") : b.classList.add("hidden");
-}
-
-function notifyMovement(m) {
-  const left = m.type === "LEFT";
-  const card = document.createElement("div");
-  card.className = "move-alert " + (left ? "left" : "enter");
-  card.innerHTML = `<b>${left ? "🚪 Left" : "✅ Entered"}</b> - ${escapeHTML(m.name)}<br>
-    <small>${left ? "left" : "came inside"} ${m.place && m.place !== "Shop" ? escapeHTML(m.place) : "the shop"} radius at ${fmtTime(m.time)} (${Math.round(m.distance ?? 0)} m)</small>`;
-  card.onclick = () => card.remove();
-  $("alertStack").prepend(card);
-  setTimeout(() => card.remove(), 20000);
-  unreadMoves++;
-  updateMoveBadge();
-}
-
-function renderPresence() {
-  const el = $("presenceList");
-  if (!el) return;
-  el.innerHTML = staffList.length ? staffList.map((s) => {
-    const st = s.presence === "OUT" ? '<span class="badge-low">Outside</span>'
-      : s.presence === "IN" ? '<span class="badge-in">Inside</span>' : '<span class="badge-cat" style="background:#888">No data</span>';
-    return `<div style="margin:4px 0">${escapeHTML(s.name)} ${st}</div>`;
-  }).join("") : "No staff have joined yet";
-  renderStaffTable();
-}
 
 /* ---------- STAFF TABLE: view and remove employees ---------- */
 function renderStaffTable() {
   const el = $("staffTableBody");
   if (!el) return;
   el.innerHTML = staffList.length ? staffList.map((s, n) => {
-    const st = s.presence === "OUT" ? '<span class="badge-low">Outside</span>'
-      : s.presence === "IN" ? '<span class="badge-in">Inside</span>' : '<span class="badge-cat" style="background:#888">No data</span>';
     return `<tr><td>${n + 1}</td><td><b>${escapeHTML(s.name)}</b></td><td>${escapeHTML(s.email || "-")}</td>
-      <td>${s.joinedAt?.toDate ? fmtD(s.joinedAt.toDate()) : "-"}</td><td>${st}</td>
+      <td>${s.joinedAt?.toDate ? fmtD(s.joinedAt.toDate()) : "-"}</td>
       <td><button class="bin" onclick="removeEmployee('${escapeHTML(s.uid)}')">🗑 Remove</button></td></tr>`;
-  }).join("") : '<tr><td colspan="6">No employees have joined yet</td></tr>';
+  }).join("") : '<tr><td colspan="5">No employees have joined yet</td></tr>';
 }
 window.showStaffModal = () => { if (currentRole !== "ADMIN") return; renderStaffTable(); $("staffModal").classList.add("open"); };
 window.closeStaffModal = () => $("staffModal").classList.remove("open");
@@ -1781,14 +1347,6 @@ function watchMembership() {
     }
   }, () => {}));
 }
-
-window.showMovementModal = () => {
-  if (currentRole !== "ADMIN") return;
-  unreadMoves = 0; updateMoveBadge(); renderPresence();
-  $("movementModal").classList.add("open");
-};
-window.closeMovementModal = () => $("movementModal").classList.remove("open");
-
 
 /* ---------- RENDER / SEARCH / CATEGORY FILTER ---------- */
 function updateDashboard() {
@@ -2819,16 +2377,14 @@ window.loadDevData = async function () {
     const snap = await getDocs(collection(db, "companies"));
     devCompanies = [];
     for (const c of snap.docs) {
-      const [staff, members, ai] = await Promise.all([
+      const [staff, members] = await Promise.all([
         getDocs(collection(db, "companies", c.id, "staff")),
-        getDocs(collection(db, "companies", c.id, "members")),
-        getDoc(doc(db, "companies", c.id, "aiConfig", "main")).catch(() => null)
+        getDocs(collection(db, "companies", c.id, "members"))
       ]);
       devCompanies.push({
         id: c.id, ...c.data(),
         staff: staff.docs.map((d) => d.data()),
-        admins: members.docs.map((d) => d.data()).filter((m) => m.admin === true || m.role === "ADMIN"),
-        ai: ai && ai.exists() && ai.data().key ? { last4: String(ai.data().key).slice(-4), model: ai.data().model || "" } : null
+        admins: members.docs.map((d) => d.data()).filter((m) => m.admin === true || m.role === "ADMIN")
       });
     }
     renderDevData();
@@ -2838,19 +2394,7 @@ window.loadDevData = async function () {
 
 function renderDevData() {
   $("devCount").innerText = devCompanies.length;
-  const on = devCompanies.filter((c) => c.ai).length;
-  const allBox = `<div class="task-card dev-ai" style="flex-direction:column; align-items:stretch; text-align:left">
-      <div class="task-title" style="font-size:1.1em">🤖 Photo reading – AI key for all companies</div>
-      <div class="task-meta">Used for the enquiry memo scan, "Add from photo / PDF" in Inventory and "Tally bill photo" in Billing. Only developers can set it; owners and employees cannot see or change it here.
-        On in ${on} of ${devCompanies.length} companies.</div>
-      <div class="task-meta">📷 Without a key, photos are read by the free reader on the phone (printed bills only, no cost). The AI key reads handwriting and messy photos better.</div>
-      ${on && on < devCompanies.length ? `<div class="dev-ai-row"><button class="btn btn-primary" onclick="devFillAi()">✅ Turn on where it is off – same key (${devCompanies.length - on})</button></div>` : ""}
-      <div class="dev-ai-row"><input id="devAiKeyAll" type="password" autocomplete="off" placeholder="Anthropic API key (sk-ant-...)">
-        <input id="devAiModelAll" placeholder="Model (empty = claude-sonnet-5-5)">
-        <button class="btn btn-primary" onclick="devSaveAi('ALL')">Save for all companies</button>
-        <button class="btn btn-ghost" onclick="devTestAi('ALL')">🧪 Test key</button>
-        <button class="btn btn-danger" onclick="devRemoveAi('ALL')">Turn off for all</button></div></div>`;
-  $("devBody").innerHTML = allBox + (devCompanies.length ? devCompanies.map((c) => `
+  $("devBody").innerHTML = (devCompanies.length ? devCompanies.map((c) => `
     <div class="task-card" style="flex-direction:column; align-items:stretch; background:rgba(255,255,255,0.95); text-align:left">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
         <div><div class="task-title" style="font-size:1.15em">🏢 ${escapeHTML(c.companyName || "(no name)")}</div>
@@ -2863,70 +2407,8 @@ function renderDevData() {
         <tbody>${c.staff.length ? c.staff.map((s, n) => `<tr><td>${n + 1}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.email || "-")}</td>
           <td>${s.joinedAt?.toDate ? fmtD(s.joinedAt.toDate()) : "-"}</td></tr>`).join("") : '<tr><td colspan="4">No employees</td></tr>'}</tbody>
       </table>
-      <div class="dev-ai-co"><b>🤖 Photo reading:</b> ${c.ai ? `<span class="st st-ok">On</span> <span class="task-meta">key …${escapeHTML(c.ai.last4)}${c.ai.model ? " · " + escapeHTML(c.ai.model) : ""}</span>` : `<span class="st st-out">Off</span>`}
-        <div class="dev-ai-row"><input id="devAiKey_${escapeHTML(c.id)}" type="password" autocomplete="off" placeholder="${c.ai ? "New key (empty = keep the saved one)" : "Anthropic API key (sk-ant-...)"}">
-          <input id="devAiModel_${escapeHTML(c.id)}" placeholder="Model (empty = claude-sonnet-5-5)" value="${c.ai ? escapeHTML(c.ai.model) : ""}">
-          <button class="btn btn-primary sm" onclick="devSaveAi('${escapeHTML(c.id)}')">Save</button>
-          ${c.ai ? `<button class="btn btn-ghost sm" onclick="devTestAi('${escapeHTML(c.id)}')">🧪 Test</button>` : ""}
-          ${c.ai ? `<button class="btn btn-danger sm" onclick="devRemoveAi('${escapeHTML(c.id)}')">Turn off</button>` : ""}</div></div></div>`).join("") : "<p>No companies exist.</p>");
+    </div>`).join("") : "<p>No companies exist.</p>");
 }
-
-// 🤖 photo reading key: only the developer sets it (database rule: aiConfig is written by developers only)
-window.devSaveAi = async (id) => {
-  const all = id === "ALL", key = normalizeString($(all ? "devAiKeyAll" : "devAiKey_" + id)?.value), model = normalizeString($(all ? "devAiModelAll" : "devAiModel_" + id)?.value);
-  const targets = all ? devCompanies : devCompanies.filter((c) => c.id === id);
-  if (!key && (all || !targets[0] || !targets[0].ai)) return toast("Paste the API key first");
-  if (key && !/^sk-ant-/.test(key)) return toast("This does not look like an Anthropic API key (it starts with sk-ant-)");
-  if (all && !(await askConfirm(`Use this key for photo reading in all ${targets.length} companies?`))) return;
-  try {
-    loading(true);
-    for (const c of targets) await setDoc(doc(db, "companies", c.id, "aiConfig", "main"), { ...(key ? { key } : {}), model, updatedAt: serverTimestamp(), setBy: "developer" }, { merge: true });
-    toast(all ? "Photo reading is on for all companies" : "Photo reading saved");
-    await loadDevData();
-  } catch (err) { console.error(err); toast(err.code === "permission-denied" ? "Publish the latest firestore.rules in Firebase first" : "Could not save: " + err.message); }
-  finally { loading(false); }
-};
-// copy a saved key to every company that has none (for example companies made after "Save for all")
-window.devFillAi = async () => {
-  const from = devCompanies.find((c) => c.ai), targets = devCompanies.filter((c) => !c.ai);
-  if (!from || !targets.length) return;
-  if (!(await askConfirm(`Turn on photo reading in ${targets.length} more ${targets.length === 1 ? "company" : "companies"} with the key …${from.ai.last4}?`))) return;
-  try {
-    loading(true);
-    const a = await getDoc(doc(db, "companies", from.id, "aiConfig", "main"));
-    const { key, model } = a.data() || {};
-    if (!key) return toast("Paste the API key first");
-    for (const c of targets) await setDoc(doc(db, "companies", c.id, "aiConfig", "main"), { key, model: model || "", updatedAt: serverTimestamp(), setBy: "developer" }, { merge: true });
-    toast("Photo reading is on for all companies");
-    await loadDevData();
-  } catch (err) { console.error(err); toast(err.code === "permission-denied" ? "Publish the latest firestore.rules in Firebase first" : "Could not save: " + err.message); }
-  finally { loading(false); }
-};
-// 🧪 try the key (typed or saved) with a tiny request and say plainly whether photo reading will work
-window.devTestAi = async (id) => {
-  const all = id === "ALL", typedKey = normalizeString($(all ? "devAiKeyAll" : "devAiKey_" + id)?.value), typedModel = normalizeString($(all ? "devAiModelAll" : "devAiModel_" + id)?.value);
-  let cfg = typedKey ? { key: typedKey, model: typedModel } : null;
-  if (!cfg && !all) { const c = devCompanies.find((x) => x.id === id); if (c && c.ai) { const a = await getDoc(doc(db, "companies", id, "aiConfig", "main")); if (a.exists()) cfg = { ...a.data(), model: typedModel || a.data().model }; } }
-  if (!cfg || !cfg.key) return toast("Paste the API key first, then press Test");
-  try {
-    loading(true);
-    const r = await claudeCall(cfg, [{ type: "text", text: 'Reply with only this JSON: {"ok":true}' }], 50, "the test");
-    const used = r.model, asked = (cfg.model || "").trim() || AI_DEFAULT_MODEL;
-    toast(used === asked ? `✅ The key works (model ${used}). Photo reading is ready.` : `✅ The key works, but the model "${asked}" was not found, so ${used} was used. Clear the model box and save.`);
-  } catch (err) { toast("❌ " + err.message); }
-  finally { loading(false); }
-};
-window.devRemoveAi = async (id) => {
-  const all = id === "ALL", targets = all ? devCompanies : devCompanies.filter((c) => c.id === id);
-  if (!(await askConfirm(all ? "Turn off photo reading and delete the key in ALL companies?" : "Turn off photo reading and delete the key for this company?"))) return;
-  try {
-    loading(true);
-    for (const c of targets) await deleteDoc(doc(db, "companies", c.id, "aiConfig", "main"));
-    toast("Photo reading turned off");
-    await loadDevData();
-  } catch (err) { console.error(err); toast(err.code === "permission-denied" ? "Publish the latest firestore.rules in Firebase first" : "Could not turn off: " + err.message); }
-  finally { loading(false); }
-};
 
 window.devDeleteCompany = async (id) => {
   const c = devCompanies.find((x) => x.id === id);
@@ -2934,8 +2416,8 @@ window.devDeleteCompany = async (id) => {
   if (!(await askConfirm(`Delete "${c.companyName}" and ALL its inventory, employees, tasks and history permanently?`))) return;
   try {
     loading(true);
-    for (const sub of ["advances", "lunches", "mktAssets", "mktAssetData", "mktDesigns", "mktDesignData", "mktTemplates", "notifications", "inventory", "history", "attendance", "movements", "staff", "members", "adminTasks", "tasks", "private",
-      "leads", "tickets", "docs", "candidates", "salaries", "payslips", "leaves", "templates", "rules", "posts", "counters", "calls", "places", "enquiries", "brand", "aiConfig", "itemPhotos"]) {
+    for (const sub of ["advances", "lunches", "notifications", "inventory", "history", "attendance", "staff", "members", "adminTasks", "tasks", "private",
+      "leads", "tickets", "docs", "candidates", "salaries", "payslips", "leaves", "templates", "rules", "posts", "counters", "calls", "enquiries", "brand", "itemPhotos"]) {
       const docs = (await getDocs(collection(db, "companies", id, sub))).docs;
       for (let i = 0; i < docs.length; i += 400) {
         const batch = writeBatch(db);
@@ -2978,7 +2460,7 @@ const suite = initSuite({
   shopSettings: () => shop.getSettings(),
   lunches: () => shop.getLunches(),
   attDays, shiftFor, hm, SHOP_DEFAULTS, lotSummary, lotLabel,
-  readPhoto: (img, prompt, n) => enquiry.readPhoto(img, prompt, n), aiOn: () => enquiry.aiOn(), freePhotoItems, compressImage
+  freePhotoItems, compressImage
 });
 
 
@@ -2988,37 +2470,23 @@ const shop = initShop({
   db, $, toast, askConfirm, loading, esc: escapeHTML, fmtDT, fmtD, pushAlert,
   onLunch: () => reAtt(),
   getState: () => ({ companyID, role: currentRole, user: currentUser, name: displayName, staff: staffList, inventory, history: historyList, companyName: companyData ? companyData.companyName : "",
-    movements: movementsList, attendance: attSnapCache, tasks }),
+    attendance: attSnapCache, tasks }),
   addUnsub: (fn) => unsubs.push(fn),
   getDocs: () => suite.getDocs(),
   getLeaves: () => suite.getLeaves(),
-  userHTML: (t, tr) => i18n.userHTML(t, tr),
-  addBillLine: (line) => suite.addBillLine(line)
-});
-
-const marketing = initMarketing({
-  db, $, toast, askConfirm, loading, esc: escapeHTML, fmtD, fmtDT, pushAlert, deadStock,
-  getState: () => ({ companyID, role: currentRole, user: currentUser, name: displayName, inventory, history: historyList, companyName: companyData ? companyData.companyName : "" }),
-  addUnsub: (fn) => unsubs.push(fn)
+  userHTML: (t, tr) => i18n.userHTML(t, tr)
 });
 
 // 🖥 the new layout: sidebar, pages, dashboard charts, Transactions, exports, theme (ui.js)
 const ui = initUI({
   $, esc: escapeHTML, fmtD, fmtDT, toast, attDays, shiftFor, lotLabel, lotSummary, askConfirm, db, doc, getDoc, setDoc,
   getState: () => ({ companyID, role: currentRole, user: currentUser, name: displayName, staff: staffList, inventory, history: historyList,
-    attendance: attSnapCache, companyName: companyData ? companyData.companyName : "", geo: companyData && companyData.geo, shopGeo: companyData && companyData.shopGeo }),
+    attendance: attSnapCache, companyName: companyData ? companyData.companyName : "" }),
   shopSettings: () => shop.getSettings(),
   lunches: () => shop.getLunches(),
   visibleItems: () => (document.getElementById("pg-inventory") && !$("pg-inventory").classList.contains("hidden") ? filteredItems() : inventory)
 });
 window.__uiPage = (id) => ui.page(id);
-
-// 🎨 AI Marketing Studio (studio.js)
-const studio = initStudio({
-  db, $, toast, askConfirm, loading, esc: escapeHTML, fmtD, askText: (m, v) => askText(m, v),
-  getState: () => ({ companyID, role: currentRole, user: currentUser, name: displayName, inventory, companyName: companyData ? companyData.companyName : "" }),
-  mkt: () => marketing.mkt(), aiJSON: (p, n) => enquiry.aiJSON(p, n), aiOn: () => enquiry.aiOn()
-});
 
 /* ---------- STOCK ITEM PHOTOS: take with the camera or upload ----------
    A small copy is kept with the item (for the table); the large copy is saved separately and loaded only when you tap it. */
@@ -3075,18 +2543,6 @@ function scanMatch(r) {
   const full = inventory.find((i) => scanKey(i.name + " " + (i.size && i.size !== "-" ? i.size : "")) === scanKey(r.name + " " + (r.size || "")));
   return full ? full.id : "";
 }
-// what the AI is asked to read from a photo or a PDF of a bill / challan / stock list
-function scanPrompt(what) {
-  const stock = inventory.map((i) => i.name + (i.size && i.size !== "-" ? " | " + i.size : "")).slice(0, 400);
-  return what + " is from an Indian shop, showroom or business (for example tiles, ceramics, sanitaryware, plumbing, hardware or any other goods). It can be a supplier bill / purchase invoice, a delivery challan, " +
-    "a price list, a printed or handwritten stock list, or product boxes with labels. List every product line you can read" + (what === "This PDF" ? " on every page" : "") + ".\n" +
-    "For each line give: name (product name, spelling corrected, without the quantity), category (only if clear, e.g. Floor Tiles, Wall Tiles, Sanitary, Plumbing, Hardware, Electrical; else empty), " +
-    "size (e.g. 600x600, 1 inch; else empty), unit (box, pcs, nos, sqft, kg...; else empty), qty (number of units received or listed, as a number; 0 if not written), " +
-    "price (rate per unit as a number, 0 if not written), and stockName: the exact name from our product list below if it is clearly the same product, else empty.\n" +
-    "Copy numbers exactly. Never invent a product or a number. Skip totals, taxes, transport and discount lines.\n" +
-    (stock.length ? "Our product list (name | size): " + stock.join("; ") + "\n" : "") +
-    'Reply with ONLY this JSON: {"supplier":"","billNo":"","items":[{"name":"","category":"","size":"","unit":"","qty":0,"price":0,"stockName":""}]}';
-}
 // the products that were read -> the review screen (nothing is saved until the owner presses Save)
 let scanSource = "photo"; // shown in the stock history: photo or PDF
 function showScanResult(r, note, source) {
@@ -3106,9 +2562,8 @@ function showScanResult(r, note, source) {
   $("scanItemsModal").classList.add("open");
   return true;
 }
-/* 📷 FREE photo reader (no AI key, no cost): reads the printed words on the phone itself, rebuilds the lines and
-   columns of the bill and takes the product, quantity and rate from them. Works best on printed bills; handwriting
-   needs the AI reader. Used when photo reading with AI is not turned on, or when the AI cannot be used right now. */
+/* 📷 FREE photo reader (no key, no cost): reads the printed words on the phone itself, rebuilds the lines and
+   columns of the bill and takes the product, quantity and rate from them. Works best on printed bills. */
 async function freePhotoItems(img, why) {
   // progress on the loading screen ("Reading… 40%"), back to "Loading..." when done
   const status = (t) => { const el = $("loadingOverlay"); if (el) el.innerText = t || "Loading..."; };
@@ -3118,21 +2573,9 @@ async function freePhotoItems(img, why) {
   // words of each line, left to right -> products (a line can hold more than one product)
   return parseOcrLines(o.lines.map((line) => [...line].sort((a, b) => a.x0 - b.x0).map((w) => w.text)));
 }
-// AI when it is on (and working), else the free reader. Returns { r, free, why } (why = the reason the AI was not used).
-async function readItemsPhoto(img, prompt, maxTokens) {
-  let why = "";
-  if (await enquiry.aiOn()) {
-    try { return { r: await enquiry.readPhoto(img, prompt, maxTokens), free: false }; }
-    catch (err) { console.warn(err); why = err.message; }
-  } else if (enquiry.aiBlocked() && currentRole === "ADMIN") {
-    // a key may be saved but the database rules stop the app reading it: say so, then read for free
-    why = "Photo reading is blocked by the database rules. Publish the latest firestore.rules in Firebase, then try again.";
-  }
-  return { r: { items: await freePhotoItems(img, why) }, free: true, why };
-}
 const freeNote = (why) => (why ? "⚠️ " + why + "\n" : "") + FREE_NOTE;
 const FREE_NOTE = "📷 Read with the free reader. Check every line: it can misread some letters and numbers.";
-const FREE_NONE = "The free reader could not find product lines. Take a straight, close photo of a printed bill in good light (handwriting needs photo reading with AI).";
+const FREE_NONE = "The free reader could not find product lines. Take a straight, close photo of a printed bill in good light.";
 window.freePhotoItems = freePhotoItems;
 window.scanItemsPhoto = async function (input) {
   const file = input.files && input.files[0];
@@ -3141,13 +2584,12 @@ window.scanItemsPhoto = async function (input) {
   try {
     loading(true);
     const img = await compressImage(file, 1600, 0.85, 4000000);
-    const { r, free, why } = await readItemsPhoto(img, scanPrompt("This photo"), 4000);
-    if (!showScanResult(r, free ? freeNote(why) : "")) toast(free ? FREE_NONE : "No products could be read. Take a clear, straight photo in good light and try again.");
+    const items = await freePhotoItems(img, "");
+    if (!showScanResult({ items }, freeNote(""))) toast(FREE_NONE);
   } catch (err) { console.error(err); toast(err.message); }
   finally { loading(false); }
 };
-// 📄 products from a PDF: the AI reads any PDF (also scanned ones); without AI the text inside the PDF is read
-const fileBase64 = (file) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = () => rej(new Error("The file could not be read.")); fr.readAsDataURL(file); });
+// 📄 products from a PDF: the text inside the PDF is read on the phone
 window.scanItemsPdf = async function (input) {
   const file = input.files && input.files[0];
   input.value = "";
@@ -3163,11 +2605,6 @@ window.scanItemsPdf = async function (input) {
       const pics = local.photos ? `${local.items.length} products, ${local.photos} photo(s). Please check every line.` : `${local.items.length} products. Please check every line.`;
       const why = !local.photos ? `⚠️ The PDF has ${local.pictures} pictures, but they could not be opened on this phone (${local.photoError || "unknown reason"}). Try on a computer, or add photos by hand.` : "";
       if (showScanResult({ items: local.items }, [`📄 ${file.name} · ${pics}`, why].filter(Boolean).join("\n"), "PDF")) return;
-    }
-    if (await enquiry.aiOn()) {
-      const r = await enquiry.readPdf(await fileBase64(file), scanPrompt("This PDF"), 8000);
-      if (!showScanResult(r, "📄 " + file.name, "PDF")) toast("No products could be read from this PDF.");
-      return;
     }
     const r = local || await pdfItems(file);
     if (r.scanned) return toast("This PDF is a scanned picture with no text inside. Upload a PDF made by your billing software, or take a photo instead.");
@@ -3268,17 +2705,6 @@ window.saveScanItems = async function () {
    each line is matched to a product (and shade / batch) -> the person checks everything -> the stock goes out.
    Every line is a separate checked transaction: a line never takes more than what is in that shade / batch. */
 let outRows = [], outSource = "photo", outNote = "";
-function outPrompt(what) {
-  const stock = inventory.map((i) => i.name + (i.size && i.size !== "-" ? " | " + i.size : "")).slice(0, 400);
-  return what + " is from an Indian shop, showroom or business (tiles, ceramics, sanitaryware, plumbing, hardware or any other goods). It shows goods GOING OUT to a customer: " +
-    "a sale bill / tax invoice, a delivery challan, an estimate, a gate pass, a packing slip or a handwritten list" + (what === "This PDF" ? " (read every page)" : "") + ".\n" +
-    "For each product line give: name (spelling corrected, without the quantity), size (e.g. 600x600, 1 inch; else empty), unit (box, pcs, nos, sqft, kg...; else empty), " +
-    "qty (how many units go out, as a number; 0 if not written), shade (shade / batch / lot number if written, else empty), " +
-    "and stockName: the exact name from our product list below if it is clearly the same product, else empty.\n" +
-    "Copy numbers exactly. Never invent a product or a number. Skip totals, taxes, transport, labour and discount lines.\n" +
-    (stock.length ? "Our product list (name | size): " + stock.join("; ") + "\n" : "") +
-    'Reply with ONLY this JSON: {"customer":"","billNo":"","items":[{"name":"","size":"","unit":"","qty":0,"shade":"","stockName":""}]}';
-}
 // where the stock of a line comes from: "_" = stock without a shade / batch, else the shade / batch id
 function outLotChoices(item) {
   const sum = lotSummary(item), lots = item.lots || {};
@@ -3355,8 +2781,8 @@ window.outScanPhoto = async function (input) {
   try {
     loading(true);
     const img = await compressImage(file, 1600, 0.85, 4000000);
-    const { r, free, why } = await readItemsPhoto(img, outPrompt("This photo"), 4000);
-    if (!showOutScan(r, free ? freeNote(why) : "")) toast(free ? FREE_NONE : "No products could be read. Take a clear, straight photo in good light and try again.");
+    const items = await freePhotoItems(img, "");
+    if (!showOutScan({ items }, freeNote(""))) toast(FREE_NONE);
   } catch (err) { console.error(err); toast(err.message); }
   finally { loading(false); }
 };
@@ -3371,11 +2797,6 @@ window.outScanPdf = async function (input) {
     let local = null;
     try { local = await pdfItems(file); } catch (e) { console.warn(e); }
     if (local && local.cards && showOutScan({ items: local.items }, `📄 ${file.name} · ${local.items.length} products. Please check every line.`, "PDF")) return;
-    if (await enquiry.aiOn()) {
-      const r = await enquiry.readPdf(await fileBase64(file), outPrompt("This PDF"), 8000);
-      if (!showOutScan(r, "📄 " + file.name, "PDF")) toast("No products could be read from this PDF.");
-      return;
-    }
     const r = local || await pdfItems(file);
     if (r.scanned) return toast("This PDF is a scanned picture with no text inside. Upload a PDF made by your billing software, or take a photo instead.");
     if (!showOutScan({ items: r.items }, `📄 ${file.name} · ${r.items.length} lines read. Please check every line.`, "PDF")) toast("No product lines were found in this PDF. It needs a table with the product name and quantity or rate.");

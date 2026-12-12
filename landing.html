@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pro Inventory - run your whole business from one screen</title>
-<meta name="description" content="Stock, billing, customers, staff attendance, payroll and marketing in one app that owners and employees share. Upload stock from Excel, a photo or a PDF. In English, Hindi and Marathi.">
+<meta name="description" content="Stock, billing, customers, staff attendance, and payroll in one app that owners and employees share. Upload stock from Excel, a photo or a PDF. In English, Hindi and Marathi.">
 <meta name="theme-color" content="#140D2E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,11 +238,9 @@ section.block { padding: clamp(70px, 11vh, 130px) 0; position: relative; }
 /* ---------- team day ---------- */
 .staff-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
 .geo { position: relative; border-radius: 24px; background: #ece8fb; overflow: hidden; touch-action: none; user-select: none; }
-.geo svg { display: block; width: 100%; height: auto; }
-.geo .status { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; background: rgba(255, 255, 255, .95); border-radius: 16px; padding: 12px 14px; }
-.geo .status p { font-weight: 500; }
-.geo .status p.out { color: #c2304a; }
-#pin { cursor: grab; }
+.att-demo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 260px; padding: 28px; text-align: center; }
+.att-ico { font-size: 3rem; line-height: 1; }
+.att-demo p { font-weight: 500; max-width: 340px; }
 .phone { background: var(--ink); color: var(--paper); border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 100%; box-shadow: 0 30px 60px -30px rgba(20, 13, 46, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .phone-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
 .phone .empty { color: #8f86bd; font-size: 16px; padding: 18px 0; }
@@ -362,7 +360,7 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
       <div>
         <a class="pill" href="#pdf"><b data-t="new">New</b><span data-t="newTxt">Upload your stock from a PDF</span></a>
         <h1><span data-t="h1a">Run your</span> <span class="rot" id="rot"><span>business</span></span><br><span data-t="h1b">from one screen.</span></h1>
-        <p class="sub" data-t="sub">Stock, billing, customers, staff attendance, payroll and marketing, in one app that owners and employees share.</p>
+        <p class="sub" data-t="sub">Stock, billing, customers, staff attendance and payroll, in one app that owners and employees share.</p>
         <div class="cta">
           <a class="btn btn-hot go-app" href="index.html?app" data-t="owner">Owner login</a>
           <a class="btn btn-glass go-app" href="index.html?app" data-t="emp">Employee login</a>
@@ -430,8 +428,8 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
           <div class="art"><div class="receipt"><div><span>LED Bulb 9W × 20</span><b>₹1,300</b></div><div><span>Switch Board</span><b>₹220</b></div><div><span data-t="total">Total</span><b>₹1,520</b></div></div></div>
         </article>
         <article class="card c-2 rv">
-          <h3 data-t="b3">Attendance by location</h3>
-          <p data-t="b3p">Only inside the workplace. Shifts, late marks and lunch.</p>
+          <h3 data-t="b3">Staff attendance</h3>
+          <p data-t="b3p">Attendance In and Out, shifts, late marks and lunch.</p>
           <div class="art radar"><i></i><i></i><i></i><b></b></div>
         </article>
         <article class="card c-2 rv">
@@ -471,7 +469,7 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
         <div class="ptable rv">
           <table><thead><tr><th data-t="thItem">Product</th><th data-t="thSize">Size</th><th data-t="thQty">Qty</th><th data-t="thRate">Rate</th></tr></thead>
             <tbody id="pBody"><tr class="empty"><td colspan="4" data-t="pEmpty">The products from the PDF appear here.</td></tr></tbody></table>
-          <div class="pfoot"><span id="pCount"></span><span data-t="pScan">Scanned PDFs are read by the AI reader inside the app.</span></div>
+          <div class="pfoot"><span id="pCount"></span><span data-t="pScan">Photos of printed bills are read by the free reader inside the app.</span></div>
         </div>
       </div>
     </div>
@@ -507,26 +505,11 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
   <!-- 6. team day -->
   <section class="block light" id="staff">
     <div class="wrap">
-      <div class="head rv"><h2 data-t="staffH">Your team's day, without the register</h2><p data-t="staffP">Attendance works only inside the workplace. Drag the pin out of the circle and back.</p></div>
+      <div class="head rv"><h2 data-t="staffH">Your team's day, without the register</h2><p data-t="staffP">Attendance In, lunch and Attendance Out with one tap. Try it below.</p></div>
       <div class="staff-grid">
         <div class="rv">
           <div class="geo" id="geo">
-            <svg viewBox="0 0 600 400" aria-hidden="true" id="geoSvg">
-              <defs><pattern id="road" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ece8fb"/><path d="M0 40V0h40" fill="none" stroke="#ddd6f6" stroke-width="1"/></pattern></defs>
-              <rect width="600" height="400" fill="url(#road)"/>
-              <path d="M0 250 C 160 230, 300 300, 600 260" stroke="#fff" stroke-width="26" fill="none"/>
-              <path d="M380 0 C 360 140, 420 260, 400 400" stroke="#fff" stroke-width="20" fill="none"/>
-              <circle cx="260" cy="190" r="120" fill="rgba(34,195,166,.12)" stroke="#22C3A6" stroke-width="2" stroke-dasharray="6 6" id="fence"/>
-              <rect x="226" y="160" width="68" height="56" rx="8" fill="#23184F"/>
-              <path d="M222 164 l38 -26 l38 26z" fill="#FF9F1C"/>
-              <text x="260" y="236" text-anchor="middle" font-family="Hind" font-size="15" fill="#23184F" data-t="shop">Workplace</text>
-              <g id="pin" transform="translate(470 120)">
-                <ellipse cx="0" cy="4" rx="12" ry="4" fill="rgba(0,0,0,.2)"/>
-                <path d="M0 0 C -16 -18, -16 -44, 0 -44 C 16 -44, 16 -18, 0 0z" fill="#FF5D73"/>
-                <circle cx="0" cy="-30" r="7" fill="#fff"/>
-              </g>
-            </svg>
-            <div class="status"><p id="geoTxt"></p><button class="btn btn-ink" id="bAtt" data-t="att">Attendance In</button></div>
+            <div class="att-demo"><span class="att-ico" aria-hidden="true">🕙</span><p id="geoTxt"></p><button class="btn btn-ink" id="bAtt" data-t="att">Attendance In</button></div>
           </div>
           <div class="emp-acts">
             <button class="btn btn-hot" id="bLunch" disabled data-t="lunch">Lunch time</button>
@@ -563,7 +546,7 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
         <li data-who="owner"><span>📊</span><div data-t="v5">Day report, slow stock and reorder list</div></li>
         <li data-who="owner"><span>👥</span><div data-t="v6">Add or remove employees, shifts and lunch times</div></li>
         <li data-who="emp"><span>✅</span><div data-t="v7">My tasks, my leads and my leave</div></li>
-        <li data-who="owner"><span>🎨</span><div data-t="v8">Marketing studio and customer links</div></li>
+        <li data-who="owner"><span>🔗</span><div data-t="v8">Customer links and messages</div></li>
       </ul>
     </div>
   </section>
@@ -587,8 +570,8 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: 15px; display: fl
       <div class="faq rv">
         <details><summary data-t="q1">Does it work on a phone?</summary><p data-t="a1">Yes. It opens in the phone's browser, so employees use their own phones and nothing needs installing.</p></details>
         <details><summary data-t="q2">Can employees see salaries?</summary><p data-t="a2">No. Salaries, payslips and advance salary are visible only to the owner. The database itself blocks employees from reading them.</p></details>
-        <details><summary data-t="q3">Which PDFs can it read?</summary><p data-t="a3">PDFs made by billing software (bills, challans, price lists, stock lists) are read straight away. Scanned PDFs and photos are read by the AI reader once the developer turns it on.</p></details>
-        <details><summary data-t="q4">How does attendance know where someone is?</summary><p data-t="a4">The phone's location is checked against your workplace when they press Attendance In. Outside the set distance, it is refused.</p></details>
+        <details><summary data-t="q3">Which PDFs can it read?</summary><p data-t="a3">PDFs made by billing software (bills, challans, price lists, stock lists) are read straight away. Photos of printed bills are read by the free reader on the phone.</p></details>
+        <details><summary data-t="q4">How does attendance work?</summary><p data-t="a4">Each employee taps Attendance In when they start and Attendance Out when they leave, once a day. Late marks, lunch and overtime are worked out from your shift times.</p></details>
         <details><summary data-t="q5">Can I use it in Hindi or Marathi?</summary><p data-t="a5">Yes. Each person picks English, हिंदी or मराठी, and can switch any time.</p></details>
       </div>
     </div>
@@ -617,7 +600,7 @@ const T = {
   new: ["New", "नया", "नवीन"], newTxt: ["Upload your stock from a PDF", "PDF से अपना स्टॉक अपलोड करें", "PDF मधून तुमचा स्टॉक अपलोड करा"],
   h1a: ["Run your", "अपना", "तुमचा"], h1b: ["from one screen.", "एक ही स्क्रीन से चलाएं।", "एकाच स्क्रीनवरून चालवा."],
   rot: [["business", "shop", "showroom", "store", "godown", "team"], ["बिज़नेस", "दुकान", "शोरूम", "स्टोर", "गोदाम", "टीम"], ["व्यवसाय", "दुकान", "शोरूम", "स्टोअर", "गोदाम", "टीम"]],
-  sub: ["Stock, billing, customers, staff attendance, payroll and marketing, in one app that owners and employees share.", "स्टॉक, बिलिंग, ग्राहक, स्टाफ़ की हाज़िरी, वेतन और मार्केटिंग, एक ही ऐप में जिसे मालिक और कर्मचारी साथ इस्तेमाल करते हैं।", "स्टॉक, बिलिंग, ग्राहक, कर्मचाऱ्यांची हजेरी, पगार आणि मार्केटिंग, एकाच ॲपमध्ये जे मालक आणि कर्मचारी एकत्र वापरतात."],
+  sub: ["Stock, billing, customers, staff attendance and payroll, in one app that owners and employees share.", "स्टॉक, बिलिंग, ग्राहक, स्टाफ़ की हाज़िरी और वेतन, एक ही ऐप में जिसे मालिक और कर्मचारी साथ इस्तेमाल करते हैं।", "स्टॉक, बिलिंग, ग्राहक, कर्मचाऱ्यांची हजेरी आणि पगार, एकाच ॲपमध्ये जे मालक आणि कर्मचारी एकत्र वापरतात."],
   owner: ["Owner login", "मालिक लॉग इन", "मालक लॉग इन"], emp: ["Employee login", "कर्मचारी लॉग इन", "कर्मचारी लॉग इन"],
   c1: ["English, हिंदी, मराठी", "English, हिंदी, मराठी", "English, हिंदी, मराठी"], c2: ["Works on any phone", "हर फ़ोन पर चलता है", "कोणत्याही फोनवर चालते"], c3: ["Salaries stay with the owner", "वेतन सिर्फ़ मालिक देखता है", "पगार फक्त मालकाला दिसतो"],
   dashT: ["Today", "आज", "आज"], k1: ["Sales", "बिक्री", "विक्री"], k2: ["Items in stock", "स्टॉक में आइटम", "स्टॉकमधील वस्तू"], k2s: ["6 low", "6 कम", "6 कमी"], k3: ["Staff present", "स्टाफ़ हाज़िर", "हजर कर्मचारी"], k3s: ["1 on lunch", "1 लंच पर", "1 जेवणासाठी"],
@@ -636,7 +619,7 @@ const T = {
   held: ["On hold", "होल्ड पर", "होल्डवर"],
   fIn: ["Stock In", "स्टॉक इन", "स्टॉक इन"], fSold: ["Sold", "बिका", "विकले"], fHold: ["Held", "होल्ड", "होल्ड"], fBroken: ["Broken", "टूटा", "फुटले"],
   b2: ["Bills in seconds", "सेकंडों में बिल", "काही सेकंदांत बिल"], b2p: ["Make a bill, or read a Tally bill from a photo.", "बिल बनाएं, या फोटो से Tally बिल पढ़ें।", "बिल बनवा, किंवा फोटोतून Tally बिल वाचा."], total: ["Total", "कुल", "एकूण"],
-  b3: ["Attendance by location", "लोकेशन से हाज़िरी", "ठिकाणानुसार हजेरी"], b3p: ["Only inside the workplace. Shifts, late marks and lunch.", "सिर्फ़ कार्यस्थल के अंदर। शिफ्ट, देरी और लंच।", "फक्त कामाच्या ठिकाणी. शिफ्ट, उशीर आणि जेवण."],
+  b3: ["Staff attendance", "स्टाफ़ की हाज़िरी", "कर्मचाऱ्यांची हजेरी"], b3p: ["Attendance In and Out, shifts, late marks and lunch.", "हाज़िरी इन और आउट, शिफ्ट, देरी और लंच।", "हजेरी इन आणि आउट, शिफ्ट, उशीर आणि जेवण."],
   b4: ["Customers and follow-ups", "ग्राहक और फॉलो-अप", "ग्राहक आणि फॉलो-अप"], b4p: ["Every enquiry saved, with a reminder to call back. Credit tracked till paid.", "हर पूछताछ सेव, वापस कॉल करने की याद के साथ। उधार चुकने तक हिसाब।", "प्रत्येक चौकशी सेव्ह, परत फोन करण्याच्या आठवणीसह. उधारी फिटेपर्यंत हिशोब."],
   bub1: ["Do you have the 9W bulb?", "9W बल्ब है क्या?", "9W बल्ब आहे का?"], bub2: ["Yes, 150 in stock 👍", "हाँ, 150 स्टॉक में 👍", "हो, 150 स्टॉकमध्ये 👍"], bub3: ["Follow-up set for Monday", "सोमवार को फॉलो-अप तय", "सोमवारी फॉलो-अप ठरला"],
   b5: ["Payroll the owner controls", "वेतन मालिक के हाथ में", "पगार मालकाच्या हातात"], b5p: ["Salary from attendance, overtime and late fines. Employees never see salaries or advances.", "हाज़िरी, ओवरटाइम और देरी से वेतन। कर्मचारी वेतन या एडवांस कभी नहीं देखते।", "हजेरी, ओव्हरटाइम आणि उशिरानुसार पगार. कर्मचाऱ्यांना पगार किंवा उचल कधीच दिसत नाही."],
@@ -648,10 +631,10 @@ const T = {
   priv: ["Your PDF is read right here in your browser. Nothing is uploaded or saved on this page.", "आपकी PDF यहीं आपके ब्राउज़र में पढ़ी जाती है। इस पेज पर कुछ अपलोड या सेव नहीं होता।", "तुमची PDF इथेच तुमच्या ब्राउझरमध्ये वाचली जाते. या पानावर काहीही अपलोड किंवा सेव्ह होत नाही."],
   thItem: ["Product", "प्रोडक्ट", "उत्पादन"], thSize: ["Size", "साइज़", "आकार"], thQty: ["Qty", "मात्रा", "नग"], thRate: ["Rate", "रेट", "दर"],
   pEmpty: ["The products from the PDF appear here.", "PDF के प्रोडक्ट यहाँ दिखेंगे।", "PDF मधील उत्पादने इथे दिसतील."],
-  pScan: ["Scanned PDFs are read by the AI reader inside the app.", "स्कैन की हुई PDF ऐप के अंदर AI रीडर पढ़ता है।", "स्कॅन केलेल्या PDF ॲपमधील AI रीडर वाचतो."],
+  pScan: ["Photos of printed bills are read by the free reader inside the app.", "छपे बिलों की फोटो ऐप के अंदर मुफ़्त रीडर पढ़ता है।", "छापील बिलांचे फोटो ॲपमधील मोफत रीडर वाचतो."],
   pRead: ["{n} products read from {f}", "{f} से {n} प्रोडक्ट पढ़े गए", "{f} मधून {n} उत्पादने वाचली"],
   pReading: ["Reading the PDF…", "PDF पढ़ी जा रही है…", "PDF वाचत आहे…"],
-  pNone: ["No product lines were found. This page reads PDFs made by billing software; scanned PDFs need the AI reader in the app.", "कोई प्रोडक्ट लाइन नहीं मिली। यह पेज बिलिंग सॉफ़्टवेयर से बनी PDF पढ़ता है; स्कैन PDF के लिए ऐप का AI रीडर चाहिए।", "उत्पादनांच्या ओळी सापडल्या नाहीत. हे पान बिलिंग सॉफ्टवेअरने बनवलेल्या PDF वाचते; स्कॅन PDF साठी ॲपमधील AI रीडर हवा."],
+  pNone: ["No product lines were found. This page reads PDFs made by billing software; for a scanned bill, take a photo in the app instead.", "कोई प्रोडक्ट लाइन नहीं मिली। यह पेज बिलिंग सॉफ़्टवेयर से बनी PDF पढ़ता है; स्कैन बिल के लिए ऐप में फोटो लें।", "उत्पादनांच्या ओळी सापडल्या नाहीत. हे पान बिलिंग सॉफ्टवेअरने बनवलेल्या PDF वाचते; स्कॅन बिलासाठी ॲपमध्ये फोटो घ्या."],
   pFail: ["This PDF could not be read here.", "यह PDF यहाँ नहीं पढ़ी जा सकी।", "ही PDF इथे वाचता आली नाही."],
   deskH: ["Try the stock desk", "स्टॉक डेस्क आज़माएं", "स्टॉक डेस्क वापरून पाहा"],
   deskP: ["A demo shelf, nothing is saved. Click a box to hold it for a customer, drag to turn the shelf.", "यह डेमो शेल्फ़ है, कुछ सेव नहीं होता। किसी बॉक्स पर क्लिक करके उसे ग्राहक के लिए होल्ड करें, खींचकर शेल्फ़ घुमाएं।", "हा डेमो शेल्फ आहे, काहीही सेव्ह होत नाही. बॉक्सवर क्लिक करून तो ग्राहकासाठी होल्ड करा, ओढून शेल्फ फिरवा."],
@@ -665,15 +648,14 @@ const T = {
   lReceived: ["Received {n} boxes", "{n} बॉक्स आए", "{n} बॉक्स आले"], lSold: ["Sold {n} boxes", "{n} बॉक्स बिके", "{n} बॉक्स विकले"], lBroken: ["1 box marked broken", "1 बॉक्स टूटा दर्ज", "1 बॉक्स फुटलेला नोंदवला"],
   lHeld: ["1 box held for a customer", "1 बॉक्स ग्राहक के लिए होल्ड", "1 बॉक्स ग्राहकासाठी होल्ड"], lFree: ["Hold released on 1 box", "1 बॉक्स का होल्ड हटा", "1 बॉक्सचा होल्ड काढला"],
   staffH: ["Your team's day, without the register", "आपकी टीम का दिन, रजिस्टर के बिना", "तुमच्या टीमचा दिवस, रजिस्टरशिवाय"],
-  staffP: ["Attendance works only inside the workplace. Drag the pin out of the circle and back.", "हाज़िरी सिर्फ़ कार्यस्थल के अंदर लगती है। पिन को घेरे से बाहर और वापस खींचकर देखें।", "हजेरी फक्त कामाच्या ठिकाणीच लागते. पिन वर्तुळाबाहेर आणि परत ओढून पाहा."],
+  staffP: ["Attendance In, lunch and Attendance Out with one tap. Try it below.", "हाज़िरी इन, लंच और हाज़िरी आउट एक टैप में। नीचे आज़माएं।", "हजेरी इन, जेवण आणि हजेरी आउट एका टॅपमध्ये. खाली करून पाहा."],
   shop: ["Workplace", "कार्यस्थल", "कामाचे ठिकाण"],
-  inside: ["{m} m from the workplace. Attendance In is allowed.", "कार्यस्थल से {m} मी. हाज़िरी इन लग सकती है।", "कामाच्या ठिकाणापासून {m} मी. हजेरी इन लावता येईल."],
-  outside: ["{m} m away. Come inside the workplace to mark attendance.", "{m} मी दूर। हाज़िरी के लिए कार्यस्थल के अंदर आएं।", "{m} मी दूर. हजेरीसाठी कामाच्या ठिकाणी या."],
+  ready: ["Good morning, Ravi. Tap to mark today's attendance.", "सुप्रभात, रवि। आज की हाज़िरी लगाने के लिए टैप करें।", "सुप्रभात, रवी. आजची हजेरी लावण्यासाठी टॅप करा."],
   att: ["Attendance In", "हाज़िरी इन", "हजेरी इन"], attDone: ["Attendance In: {t}", "हाज़िरी इन: {t}", "हजेरी इन: {t}"],
   lunch: ["Lunch time", "लंच टाइम", "जेवणाची वेळ"], lunchOn: ["On lunch till {t}", "{t} तक लंच पर", "{t} पर्यंत जेवणासाठी"], lunchOver: ["Lunch is over", "लंच खत्म", "जेवण संपले"],
   lunchNote: ["One hour, shown here in 60 seconds.", "एक घंटा, यहाँ 60 सेकंड में दिखाया गया।", "एक तास, येथे 60 सेकंदांत दाखवला."],
   ownerPhone: ["Owner's phone", "मालिक का फ़ोन", "मालकाचा फोन"], noNotes: ["Notifications for the owner appear here.", "मालिक की सूचनाएं यहाँ दिखेंगी।", "मालकासाठीच्या सूचना येथे दिसतील."],
-  nAtt: ["Attendance In: Ravi", "हाज़िरी इन: रवि", "हजेरी इन: रवी"], nAttS: ["{t}, inside the workplace", "{t}, कार्यस्थल के अंदर", "{t}, कामाच्या ठिकाणी"],
+  nAtt: ["Attendance In: Ravi", "हाज़िरी इन: रवि", "हजेरी इन: रवी"], nAttS: ["Marked at {t}", "{t} पर लगी", "{t} ला लावली"],
   nLunch: ["Lunch break: Ravi", "लंच ब्रेक: रवि", "जेवणाची सुट्टी: रवी"], nLunchS: ["Started {a}, back by {b}", "शुरू {a}, वापसी {b}", "सुरू {a}, परत {b}"],
   nBack: ["Ravi's lunch hour is over", "रवि का लंच का समय खत्म", "रवीची जेवणाची वेळ संपली"], nBackS: ["{t}", "{t}", "{t}"],
   dayH: ["A working day", "काम का एक दिन", "कामाचा एक दिवस"],
@@ -684,7 +666,7 @@ const T = {
   v1: ["Stock In and Out, holds and broken items", "स्टॉक इन और आउट, होल्ड और टूटा माल", "स्टॉक इन आणि आउट, होल्ड आणि फुटलेला माल"], v2: ["Customer enquiries and follow-ups", "ग्राहक पूछताछ और फॉलो-अप", "ग्राहक चौकशी आणि फॉलो-अप"],
   v3: ["Attendance In, lunch and Attendance Out", "हाज़िरी इन, लंच और हाज़िरी आउट", "हजेरी इन, जेवण आणि हजेरी आउट"], v4: ["Salaries, payslips and advance salary", "वेतन, पे-स्लिप और एडवांस", "पगार, पगार पावत्या आणि उचल"],
   v5: ["Day report, slow stock and reorder list", "दिन की रिपोर्ट, धीमा माल और रीऑर्डर", "दिवसाचा अहवाल, हळू माल आणि पुन्हा ऑर्डर"], v6: ["Add or remove employees, shifts and lunch times", "कर्मचारी जोड़ें या हटाएं, शिफ्ट और लंच का समय", "कर्मचारी जोडा किंवा काढा, शिफ्ट आणि जेवणाची वेळ"],
-  v7: ["My tasks, my leads and my leave", "मेरे काम, मेरी लीड और मेरी छुट्टी", "माझी कामे, माझे लीड आणि माझी रजा"], v8: ["Marketing studio and customer links", "मार्केटिंग स्टूडियो और ग्राहक लिंक", "मार्केटिंग स्टुडिओ आणि ग्राहक लिंक"],
+  v7: ["My tasks, my leads and my leave", "मेरे काम, मेरी लीड और मेरी छुट्टी", "माझी कामे, माझे लीड आणि माझी रजा"], v8: ["Customer links and messages", "ग्राहक लिंक और संदेश", "ग्राहक लिंक आणि संदेश"],
   gH: ["Start in three steps", "तीन कदम में शुरू करें", "तीन पायऱ्यांत सुरू करा"],
   g1: ["Create your company", "अपनी कंपनी बनाएं", "तुमची कंपनी तयार करा"], g1p: ["Sign in with Google, name your business and set a join code.", "Google से लॉग इन करें, बिज़नेस का नाम और जॉइन कोड रखें।", "Google ने लॉग इन करा, व्यवसायाचे नाव आणि जॉइन कोड ठेवा."],
   g2: ["Add your stock", "अपना स्टॉक जोड़ें", "तुमचा स्टॉक जोडा"], g2p: ["From Excel, a photo of a bill, or a PDF. Or type it in.", "Excel, बिल की फोटो या PDF से। या टाइप करें।", "Excel, बिलाचा फोटो किंवा PDF मधून. किंवा टाइप करा."],
@@ -692,8 +674,8 @@ const T = {
   qH: ["Questions", "सवाल", "प्रश्न"],
   q1: ["Does it work on a phone?", "क्या यह फ़ोन पर चलता है?", "हे फोनवर चालते का?"], a1: ["Yes. It opens in the phone's browser, so employees use their own phones and nothing needs installing.", "हाँ। यह फ़ोन के ब्राउज़र में खुलता है, कर्मचारी अपने फ़ोन से चलाते हैं, कुछ इंस्टॉल नहीं करना पड़ता।", "हो. हे फोनच्या ब्राउझरमध्ये उघडते, कर्मचारी स्वतःच्या फोनवर वापरतात, काहीही इन्स्टॉल करावे लागत नाही."],
   q2: ["Can employees see salaries?", "क्या कर्मचारी वेतन देख सकते हैं?", "कर्मचाऱ्यांना पगार दिसतो का?"], a2: ["No. Salaries, payslips and advance salary are visible only to the owner. The database itself blocks employees from reading them.", "नहीं। वेतन, पे-स्लिप और एडवांस सिर्फ़ मालिक देख सकता है। डेटाबेस खुद कर्मचारियों को रोकता है।", "नाही. पगार, पगार पावत्या आणि उचल फक्त मालकाला दिसते. डेटाबेसच कर्मचाऱ्यांना अडवतो."],
-  q3: ["Which PDFs can it read?", "कौन-सी PDF पढ़ सकता है?", "कोणत्या PDF वाचू शकते?"], a3: ["PDFs made by billing software (bills, challans, price lists, stock lists) are read straight away. Scanned PDFs and photos are read by the AI reader once the developer turns it on.", "बिलिंग सॉफ़्टवेयर से बनी PDF (बिल, चालान, रेट लिस्ट, स्टॉक लिस्ट) तुरंत पढ़ी जाती हैं। स्कैन PDF और फोटो AI रीडर पढ़ता है, जब डेवलपर उसे चालू करे।", "बिलिंग सॉफ्टवेअरने बनवलेल्या PDF (बिल, चलन, दरपत्रक, स्टॉक यादी) लगेच वाचल्या जातात. स्कॅन PDF आणि फोटो AI रीडर वाचतो, डेव्हलपरने तो सुरू केल्यावर."],
-  q4: ["How does attendance know where someone is?", "हाज़िरी को कैसे पता चलता है कि कोई कहाँ है?", "हजेरीला कोण कुठे आहे हे कसे कळते?"], a4: ["The phone's location is checked against your workplace when they press Attendance In. Outside the set distance, it is refused.", "हाज़िरी इन दबाने पर फ़ोन की लोकेशन आपके कार्यस्थल से मिलाई जाती है। तय दूरी से बाहर हो तो हाज़िरी नहीं लगती।", "हजेरी इन दाबल्यावर फोनचे ठिकाण तुमच्या कामाच्या ठिकाणाशी जुळवले जाते. ठरलेल्या अंतराबाहेर असल्यास हजेरी लागत नाही."],
+  q3: ["Which PDFs can it read?", "कौन-सी PDF पढ़ सकता है?", "कोणत्या PDF वाचू शकते?"], a3: ["PDFs made by billing software (bills, challans, price lists, stock lists) are read straight away. Photos of printed bills are read by the free reader on the phone.", "बिलिंग सॉफ़्टवेयर से बनी PDF (बिल, चालान, रेट लिस्ट, स्टॉक लिस्ट) तुरंत पढ़ी जाती हैं। छपे बिलों की फोटो फ़ोन पर मुफ़्त रीडर पढ़ता है।", "बिलिंग सॉफ्टवेअरने बनवलेल्या PDF (बिल, चलन, दरपत्रक, स्टॉक यादी) लगेच वाचल्या जातात. छापील बिलांचे फोटो फोनवरील मोफत रीडर वाचतो."],
+  q4: ["How does attendance work?", "हाज़िरी कैसे लगती है?", "हजेरी कशी लागते?"], a4: ["Each employee taps Attendance In when they start and Attendance Out when they leave, once a day. Late marks, lunch and overtime are worked out from your shift times.", "हर कर्मचारी काम शुरू करते समय हाज़िरी इन और जाते समय हाज़िरी आउट दबाता है, दिन में एक बार। देरी, लंच और ओवरटाइम आपकी शिफ्ट के समय से निकाले जाते हैं।", "प्रत्येक कर्मचारी काम सुरू करताना हजेरी इन आणि जाताना हजेरी आउट दाबतो, दिवसातून एकदा. उशीर, जेवण आणि ओव्हरटाइम तुमच्या शिफ्टच्या वेळेवरून काढले जातात."],
   q5: ["Can I use it in Hindi or Marathi?", "क्या मैं इसे हिंदी या मराठी में चला सकता हूँ?", "मी हे हिंदी किंवा मराठीत वापरू शकतो का?"], a5: ["Yes. Each person picks English, हिंदी or मराठी, and can switch any time.", "हाँ। हर व्यक्ति English, हिंदी या मराठी चुन सकता है और कभी भी बदल सकता है।", "हो. प्रत्येक जण English, हिंदी किंवा मराठी निवडू शकतो आणि केव्हाही बदलू शकतो."],
   closeH: ["Run your business from here.", "अपना बिज़नेस यहीं से चलाएं।", "तुमचा व्यवसाय इथूनच चालवा."],
   closeP: ["Owners sign in to manage everything. Employees join with the company code and see only their own work.", "मालिक लॉग इन करके सब संभालते हैं। कर्मचारी कंपनी कोड से जुड़ते हैं और सिर्फ़ अपना काम देखते हैं।", "मालक लॉग इन करून सर्व सांभाळतात. कर्मचारी कंपनी कोडने जोडले जातात आणि फक्त स्वतःचे काम पाहतात."],
@@ -702,7 +684,7 @@ const T = {
 const MODS = [["📦 Stock In / Out", "📦 स्टॉक इन / आउट", "📦 स्टॉक इन / आउट"], ["🧾 Billing", "🧾 बिलिंग", "🧾 बिलिंग"], ["📄 Stock from PDF", "📄 PDF से स्टॉक", "📄 PDF मधून स्टॉक"], ["📷 Stock from a photo", "📷 फोटो से स्टॉक", "📷 फोटोतून स्टॉक"],
   ["📞 Enquiries", "📞 पूछताछ", "📞 चौकशी"], ["💳 Credit book", "💳 उधार खाता", "💳 उधारी खाते"], ["📍 Attendance", "📍 हाज़िरी", "📍 हजेरी"], ["🍱 Lunch alerts", "🍱 लंच सूचना", "🍱 जेवणाची सूचना"],
   ["⏰ Shifts", "⏰ शिफ्ट", "⏰ शिफ्ट"], ["💰 Payroll", "💰 वेतन", "💰 पगार"], ["💵 Advance salary", "💵 एडवांस", "💵 उचल"], ["📊 Day report", "📊 दिन की रिपोर्ट", "📊 दिवसाचा अहवाल"],
-  ["🐢 Slow stock", "🐢 धीमा माल", "🐢 हळू माल"], ["🔁 Reorder list", "🔁 रीऑर्डर सूची", "🔁 पुन्हा ऑर्डर यादी"], ["🎨 Marketing studio", "🎨 मार्केटिंग स्टूडियो", "🎨 मार्केटिंग स्टुडिओ"], ["🔗 Customer links", "🔗 ग्राहक लिंक", "🔗 ग्राहक लिंक"],
+  ["🐢 Slow stock", "🐢 धीमा माल", "🐢 हळू माल"], ["🔁 Reorder list", "🔁 रीऑर्डर सूची", "🔁 पुन्हा ऑर्डर यादी"], ["🗂 Leads & CRM", "🗂 लीड और CRM", "🗂 लीड आणि CRM"], ["🔗 Customer links", "🔗 ग्राहक लिंक", "🔗 ग्राहक लिंक"],
   ["✅ Tasks", "✅ काम", "✅ कामे"], ["🏖 Leave", "🏖 छुट्टी", "🏖 रजा"], ["🌗 Themes", "🌗 थीम", "🌗 थीम"], ["🌐 3 languages", "🌐 3 भाषाएं", "🌐 3 भाषा"]];
 let LANG = 0;
 try { LANG = Math.max(0, ["en", "hi", "mr"].indexOf(localStorage.getItem("pi_lang") || "en")); } catch (e) {}
@@ -987,11 +969,10 @@ function whenVisible(el, cb) { new IntersectionObserver((es) => es.forEach((e) =
   requestAnimationFrame(frame);
 })();
 
-/* ================= TEAM DAY: geo-fence, lunch, the owner's phone ================= */
+/* ================= TEAM DAY: attendance, lunch, the owner's phone ================= */
 (function staff() {
-  const svg = $("geoSvg"), pin = $("pin"), txt = $("geoTxt"), bAtt = $("bAtt"), bLunch = $("bLunch");
-  const C = { x: 260, y: 190 }, R = 120, M_PER_UNIT = 50 / R;
-  let pos = { x: 470, y: 120 }, dragging = false, attAt = null, lunchAt = null;
+  const txt = $("geoTxt"), bAtt = $("bAtt"), bLunch = $("bLunch");
+  let attAt = null, lunchAt = null;
   const notes = $("notes");
   function note(ico, k1, k2, v) {
     if (notes.querySelector(".empty")) notes.innerHTML = "";
@@ -999,22 +980,12 @@ function whenVisible(el, cb) { new IntersectionObserver((es) => es.forEach((e) =
     d.innerHTML = `<span class="ico">${ico}</span><b>${tt(k1)}</b><small>${tt(k2, v)}</small>`;
     notes.prepend(d);
   }
-  const inside = () => Math.hypot(pos.x - C.x, pos.y - C.y) <= R;
   function update() {
-    pin.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
-    const m = Math.round(Math.hypot(pos.x - C.x, pos.y - C.y) * M_PER_UNIT), ok = m <= 50;
-    txt.textContent = tt(ok ? "inside" : "outside", { m }); txt.classList.toggle("out", !ok);
-    if (attAt) { bAtt.textContent = tt("attDone", { t: tm(attAt) }); bAtt.disabled = true; } else { bAtt.textContent = tt("att"); bAtt.disabled = !ok; }
+    txt.textContent = tt("ready");
+    if (attAt) { bAtt.textContent = tt("attDone", { t: tm(attAt) }); bAtt.disabled = true; } else { bAtt.textContent = tt("att"); bAtt.disabled = false; }
     if (!lunchAt) { bLunch.textContent = tt("lunch"); bLunch.disabled = !attAt; }
   }
-  const toSvg = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-  pin.addEventListener("pointerdown", (e) => { dragging = true; e.preventDefault(); });
-  addEventListener("pointermove", (e) => { if (!dragging) return; const p = toSvg(e); pos = { x: clamp(p.x, 20, 580), y: clamp(p.y, 50, 390) }; update(); });
-  addEventListener("pointerup", () => { dragging = false; });
-  addEventListener("pointercancel", () => { dragging = false; });
-  pin.setAttribute("tabindex", "0"); pin.setAttribute("role", "slider"); pin.setAttribute("aria-label", "Employee position");
-  pin.addEventListener("keydown", (e) => { const s = 20, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (!k) return; e.preventDefault(); pos = { x: clamp(pos.x + k[0], 20, 580), y: clamp(pos.y + k[1], 50, 390) }; update(); });
-  bAtt.onclick = () => { if (!inside()) return; attAt = new Date(); note("✅", "nAtt", "nAttS", { t: tm(attAt) }); update(); };
+  bAtt.onclick = () => { if (attAt) return; attAt = new Date(); note("✅", "nAtt", "nAttS", { t: tm(attAt) }); update(); };
   const arc = $("ringArc"), FULL = 138.2;
   bLunch.onclick = () => {
     if (!attAt || lunchAt) return;

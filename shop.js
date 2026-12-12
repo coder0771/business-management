@@ -1,6 +1,5 @@
 // =====================================================================
 // shop.js - showroom tools added on top of the inventory app
-//   🧮 Tile calculator (everyone; the owner can add the result to a quotation)
 //   📊 Shop reports (owner): reorder list, dead stock, stock by godown,
 //      customer credit ledger (udhaar), end-of-day report, working hours /
 //      overtime / late arrivals, and the shop settings used by all of them.
@@ -11,8 +10,7 @@ import {
 
 /* <shoppure> */
 export const SHOP_DEFAULTS = { shiftStart: "10:00", shiftEnd: "20:00", lunchStart: "", lunchEnd: "", graceMin: 15, otRate: 0, lateFine: 0, closingTime: "20:30",
-  ownerPhone: "", reminderDays: 7, deadDays: 90, wastage: 10 };
-const SQM_TO_SQFT = 10.7639;
+  ownerPhone: "", reminderDays: 7, deadDays: 90 };
 const MM2_PER_SQFT = 92903.04;
 const DAY = 86400000;
 
@@ -37,22 +35,6 @@ export function tileInfo(item) {
   const tileSqft = L > 0 && W > 0 ? (L * W) / MM2_PER_SQFT : 0;
   const boxSqft = Number(it.boxSqft) > 0 ? Number(it.boxSqft) : (tileSqft && pcs ? tileSqft * pcs : 0);
   return { L, W, pcs, tileSqft, boxSqft, guessed };
-}
-
-// areas: [{l, w, unit:'ft'|'m', qty}]  minus: sq ft of doors / windows to leave out
-export function calcTiles({ areas, minus, wastage, boxSqft, tileSqft, pcs }) {
-  let area = 0;
-  (areas || []).forEach((a) => {
-    const l = Number(a.l) || 0, w = Number(a.w) || 0, n = Number(a.qty) || 1;
-    if (l > 0 && w > 0) area += l * w * n * (a.unit === "m" ? SQM_TO_SQFT : 1);
-  });
-  area = Math.max(0, area - (Number(minus) || 0));
-  const waste = Math.max(0, Number(wastage) || 0);
-  const need = area * (1 + waste / 100);
-  let boxes = 0, pieces = 0;
-  if (boxSqft > 0) { boxes = need > 0 ? Math.ceil(need / boxSqft - 1e-9) : 0; pieces = pcs > 0 ? boxes * pcs : (tileSqft > 0 ? Math.ceil(need / tileSqft - 1e-9) : 0); }
-  else if (tileSqft > 0) pieces = need > 0 ? Math.ceil(need / tileSqft - 1e-9) : 0;
-  return { area: Math.round(area * 100) / 100, need: Math.round(need * 100) / 100, boxes, pieces, coverage: boxSqft > 0 ? boxSqft * boxes : 0 };
 }
 
 // "general" stock = stock that is not in any shade / batch
@@ -217,7 +199,6 @@ export function initShop(ctx) {
   let unsub = [];
   const V = { tab: "reorder", deadDays: null, credFilter: "", credKey: null, dayMs: Date.now(), hoursY: new Date().getFullYear(), hoursM: new Date().getMonth() + 1,
     hoursUid: null, dayData: null, hoursData: null, reorder: {} };
-  const calc = { itemId: "", areas: [{ l: "", w: "", unit: "ft", qty: 1, kind: "Floor" }], minus: "", wastage: null, L: "", W: "", unit: "mm", pcs: "", boxSqft: "", price: "" };
 
   /* ---------------- start / stop with the dashboard ---------------- */
   function start() {
@@ -278,115 +259,6 @@ export function initShop(ctx) {
     pushAlert(html, "enter");
     const card = document.querySelector("#alertStack .move-alert");
     if (card) card.onclick = () => { card.remove(); onTap(); };
-  }
-
-  /* =====================================================================
-     🧮 TILE CALCULATOR
-     ===================================================================== */
-  function openCalc(itemId) {
-    if (itemId !== undefined) pickCalcItem(itemId, true);
-    if (calc.wastage === null) calc.wastage = Number(settings.wastage) || 10;
-    $("tileModal").classList.add("open");
-    renderCalc();
-  }
-  const closeCalc = () => $("tileModal").classList.remove("open");
-  function calcTile() {
-    const L = Number(calc.L) || 0, W = Number(calc.W) || 0, f = calc.unit === "inch" ? 25.4 : calc.unit === "ft" ? 304.8 : 1;
-    const tileSqft = L > 0 && W > 0 ? (L * f) * (W * f) / MM2_PER_SQFT : 0, pcs = Number(calc.pcs) || 0;
-    const boxSqft = Number(calc.boxSqft) > 0 ? Number(calc.boxSqft) : (tileSqft && pcs ? tileSqft * pcs : 0);
-    return { tileSqft, pcs, boxSqft };
-  }
-  function pickCalcItem(id, silent) {
-    calc.itemId = id || "";
-    const it = st().inventory.find((x) => x.id === id);
-    if (it) {
-      const t = tileInfo(it);
-      calc.L = t.L || ""; calc.W = t.W || ""; calc.unit = "mm"; calc.pcs = t.pcs || ""; calc.boxSqft = Number(it.boxSqft) > 0 ? it.boxSqft : "";
-      calc.price = Number(it.price) || "";
-      if (!silent && !t.pcs && !(Number(it.boxSqft) > 0)) toast("Pieces per box is not set for this item. Type it below (or set it in the item's details)");
-    }
-    if (!silent) renderCalc();
-  }
-  const cset = (k, v) => { calc[k] = v; renderCalcResult(); };
-  const careaSet = (i, k, v) => { calc.areas[i][k] = v; renderCalcResult(); };
-  const caddArea = (kind) => { calc.areas.push({ l: "", w: "", unit: calc.areas[0]?.unit || "ft", qty: 1, kind: kind || "Floor" }); renderCalc(); };
-  const cdelArea = (i) => { calc.areas.splice(i, 1); if (!calc.areas.length) calc.areas.push({ l: "", w: "", unit: "ft", qty: 1, kind: "Floor" }); renderCalc(); };
-  function calcResult() {
-    const t = calcTile();
-    return { t, r: calcTiles({ areas: calc.areas, minus: calc.minus, wastage: calc.wastage, boxSqft: t.boxSqft, tileSqft: t.tileSqft, pcs: t.pcs }) };
-  }
-  function renderCalc() {
-    const el = $("tileBody");
-    if (!el) return;
-    const inv = st().inventory.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    el.innerHTML = `
-      <label class="task-label">Tile from your stock (optional)</label>
-      <select style="width:95%" onchange="SH.cpick(this.value)"><option value="">Type the tile size myself</option>${inv.map((x) =>
-        `<option value="${esc(x.id)}" ${calc.itemId === x.id ? "selected" : ""}>${esc(x.name)}${x.size && x.size !== "-" ? " · " + esc(x.size) : ""} (${Number(x.qty) || 0} in stock)</option>`).join("")}</select>
-      <label class="task-label">Tile size (length × width)</label>
-      <div class="calc-row"><input type="number" min="0" step="any" placeholder="Length" value="${esc(calc.L)}" oninput="SH.cset('L',this.value)">
-        <span>×</span><input type="number" min="0" step="any" placeholder="Width" value="${esc(calc.W)}" oninput="SH.cset('W',this.value)">
-        <select onchange="SH.cset('unit',this.value)">${[["mm", "mm"], ["inch", "inch"], ["ft", "ft"]].map(([v, l]) => `<option value="${v}" ${calc.unit === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      <div class="calc-row"><label>Pieces per box <input type="number" min="0" step="1" value="${esc(calc.pcs)}" oninput="SH.cset('pcs',this.value)"></label>
-        <label>or sq ft per box <input type="number" min="0" step="any" value="${esc(calc.boxSqft)}" placeholder="auto" oninput="SH.cset('boxSqft',this.value)"></label>
-        <label>Price per box ₹ <input type="number" min="0" step="any" value="${esc(calc.price)}" oninput="SH.cset('price',this.value)"></label></div>
-      <h4 style="margin:12px 0 4px">Areas to tile</h4>
-      <p class="hint">Floor: length × width. Wall: wall height × total wall length. Use "Count" for several equal rooms or walls.</p>
-      ${calc.areas.map((a, i) => `<div class="calc-row area-row">
-        <select onchange="SH.carea(${i},'kind',this.value)">${["Floor", "Wall"].map((k) => `<option ${a.kind === k ? "selected" : ""}>${k}</option>`).join("")}</select>
-        <input type="number" min="0" step="any" placeholder="${a.kind === "Wall" ? "Height" : "Length"}" value="${esc(a.l)}" oninput="SH.carea(${i},'l',this.value)">
-        <span>×</span><input type="number" min="0" step="any" placeholder="${a.kind === "Wall" ? "Wall length" : "Width"}" value="${esc(a.w)}" oninput="SH.carea(${i},'w',this.value)">
-        <select onchange="SH.carea(${i},'unit',this.value)">${[["ft", "ft"], ["m", "metre"]].map(([v, l]) => `<option value="${v}" ${a.unit === v ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <label class="cnt">Count <input type="number" min="1" step="1" value="${esc(a.qty)}" oninput="SH.carea(${i},'qty',this.value)"></label>
-        <button class="bin btn-sm" onclick="SH.cdel(${i})">✖</button></div>`).join("")}
-      <button class="auth-btn" onclick="SH.cadd('Floor')">➕ Floor</button> <button class="auth-btn" onclick="SH.cadd('Wall')">➕ Wall</button>
-      <div class="calc-row" style="margin-top:8px"><label>Leave out (doors, windows) sq ft <input type="number" min="0" step="any" value="${esc(calc.minus)}" oninput="SH.cset('minus',this.value)"></label>
-        <label>Extra for cutting / breakage % <input type="number" min="0" step="any" value="${esc(calc.wastage)}" oninput="SH.cset('wastage',this.value)"></label></div>
-      <div id="calcResult" class="calc-result"></div>`;
-    renderCalcResult();
-  }
-  function renderCalcResult() {
-    const el = $("calcResult");
-    if (!el) return;
-    const { t, r } = calcResult();
-    const it = st().inventory.find((x) => x.id === calc.itemId);
-    const price = Number(calc.price) || 0;
-    let h = `<div>Area: <b>${num(r.area)} sq ft</b> · With ${num(calc.wastage)}% extra: <b>${num(r.need)} sq ft</b></div>`;
-    if (t.boxSqft > 0) {
-      h += `<div class="calc-big">📦 Boxes needed: <b>${r.boxes}</b></div>
-        <div>One box covers ${num(t.boxSqft)} sq ft${r.pieces ? " · Tiles: " + r.pieces + " pieces" : ""}${price ? " · Estimate: <b>" + inr(price * r.boxes) + "</b>" : ""}</div>`;
-      if (it) {
-        const s = lotSummary(it), lots = Object.values(it.lots || {}).filter((l) => (Number(l.qty) || 0) > 0);
-        const best = Math.max(s.genQty, ...lots.map((l) => Number(l.qty) || 0), 0);
-        if ((Number(it.qty) || 0) < r.boxes) h += `<div class="calc-warn">⚠ Only ${Number(it.qty) || 0} boxes in stock</div>`;
-        else if (lots.length && best < r.boxes) h += `<div class="calc-warn">⚠ No single shade / batch has ${r.boxes} boxes. Selling from two batches will mix shades</div>`;
-      }
-    } else if (t.tileSqft > 0) {
-      h += `<div class="calc-big">🔲 Tiles needed: <b>${r.pieces}</b> pieces</div><div class="hint">Enter pieces per box (or sq ft per box) to get the number of boxes.</div>`;
-    } else h += `<div class="hint">Enter the tile size to see how many boxes are needed.</div>`;
-    h += `<div class="calc-actions">${isAdmin() && r.boxes ? `<button class="role-btn" style="background:var(--primary)" onclick="SH.ctoQuote()">➕ Add to quotation</button>` : ""}
-      ${r.boxes || r.pieces ? `<button class="auth-btn" style="background:#25D366" onclick="SH.cshare()">💬 Share on WhatsApp</button>` : ""}</div>`;
-    el.innerHTML = h;
-  }
-  function calcText() {
-    const { t, r } = calcResult();
-    const it = st().inventory.find((x) => x.id === calc.itemId), price = Number(calc.price) || 0;
-    const lines = [`🧮 Tile estimate – ${st().companyName || ""}`];
-    if (it) lines.push(`Tile: ${it.name}${it.size && it.size !== "-" ? " (" + it.size + ")" : ""}`);
-    calc.areas.filter((a) => Number(a.l) > 0 && Number(a.w) > 0).forEach((a) => lines.push(`${a.kind}: ${a.l} × ${a.w} ${a.unit === "m" ? "m" : "ft"}${Number(a.qty) > 1 ? " × " + a.qty : ""}`));
-    lines.push(`Area: ${num(r.area)} sq ft (+${num(calc.wastage)}% extra = ${num(r.need)} sq ft)`);
-    if (r.boxes) lines.push(`Boxes needed: ${r.boxes}${r.pieces ? " (" + r.pieces + " tiles)" : ""}`); else if (r.pieces) lines.push(`Tiles needed: ${r.pieces}`);
-    if (price && r.boxes) lines.push(`Estimate: ${inr(price * r.boxes)}`);
-    return lines.join("\n");
-  }
-  const cshare = () => waOpen("", calcText());
-  function ctoQuote() {
-    const { r } = calcResult();
-    if (!r.boxes) return toast("Enter the sizes first");
-    const it = st().inventory.find((x) => x.id === calc.itemId);
-    const name = it ? it.name + (it.size && it.size !== "-" ? " " + it.size : "") : `Tiles ${calc.L}×${calc.W} ${calc.unit}`;
-    ctx.addBillLine({ desc: `${name} – for ${num(r.area)} sq ft (+${num(calc.wastage)}%)`, qty: r.boxes, price: Number(calc.price) || 0, itemId: it ? it.id : "", lotId: "" });
-    closeCalc();
   }
 
   /* =====================================================================
@@ -763,7 +635,6 @@ export function initShop(ctx) {
       ${empShiftRows()}
       <h4>📊 Day report</h4><div class="grid2">${f("closingTime", "Closing time (report reminder)", "time")}${f("ownerPhone", "Send the report to WhatsApp number", "tel")}</div>
       <h4>📒 Udhaar and stock</h4><div class="grid2">${f("reminderDays", "Payment reminder every (days)", "number", 'min="1"')}${f("deadDays", "Dead stock after (days)", "number", 'min="7"')}</div>
-      ${f("wastage", "Tile calculator: extra for cutting (%)", "number", 'min="0" step="any"')}
       <button class="role-btn" style="background:var(--primary); margin-top:12px" onclick="SH.saveSet()">💾 Save settings</button>`;
   }
   // lunch: both times or none, ends after it starts, inside the shift
@@ -842,7 +713,7 @@ export function initShop(ctx) {
   async function saveSet() {
     const g = (k) => ($("ss_" + k)?.value || "").trim(), n = (k, min) => Math.max(min || 0, Number(g(k)) || 0);
     const v = { shiftStart: g("shiftStart") || "10:00", shiftEnd: g("shiftEnd") || "20:00", lunchStart: g("lunchStart"), lunchEnd: g("lunchEnd"), graceMin: n("graceMin"), lateFine: n("lateFine"), otRate: n("otRate"),
-      closingTime: g("closingTime") || "20:30", ownerPhone: g("ownerPhone"), reminderDays: n("reminderDays", 1) || 7, deadDays: n("deadDays", 7) || 90, wastage: n("wastage") };
+      closingTime: g("closingTime") || "20:30", ownerPhone: g("ownerPhone"), reminderDays: n("reminderDays", 1) || 7, deadDays: n("deadDays", 7) || 90 };
     if ((hm(v.shiftEnd) || 0) <= (hm(v.shiftStart) || 0)) return toast("The shift must end after it starts");
     const le = lunchErr(v.lunchStart, v.lunchEnd, v.shiftStart, v.shiftEnd);
     if (le) return toast(le);
@@ -863,14 +734,12 @@ export function initShop(ctx) {
   const getSeen = () => { try { return Number(localStorage.getItem(seenKey())) || 0; } catch (e) { return 0; } };
   const setSeen = (t) => { try { localStorage.setItem(seenKey(), String(t)); } catch (e) {} };
   const tms = (v) => (v && v.toDate ? v.toDate().getTime() : typeof v === "number" ? v : 0);
-  const KINDS = [["all", "All"], ["stock", "📦 Stock"], ["att", "👥 Attendance"], ["move", "🚶 Movement"], ["task", "📋 Tasks"], ["enq", "📝 Enquiries"], ["leave", "🏖 Leave"], ["pay", "💬 Payments"]];
+  const KINDS = [["all", "All"], ["stock", "📦 Stock"], ["att", "👥 Attendance"], ["task", "📋 Tasks"], ["enq", "📝 Enquiries"], ["leave", "🏖 Leave"], ["pay", "💬 Payments"]];
   function noteList() {
     const S = st(), since = Date.now() - 30 * DAY, out = [];
     const add = (kind, at, title, meta, html) => { if (at && at >= since) out.push({ kind, at, title, meta: meta || "", html: html || "" }); };
     notes.forEach((n) => add("stock", tms(n.at), n.type === "OUT" ? "⛔ Out of stock" : "📉 Low stock",
       [`Item: ${n.item || ""}`, `Left: ${Number(n.qty) || 0}`, n.type !== "OUT" ? `Min: ${Number(n.min) || 0}` : "", n.byName ? `By: ${n.byName}` : ""].filter(Boolean).join(" · ")));
-    (S.movements || []).forEach((m) => add("move", tms(m.time), m.type === "LEFT" ? "🚶 Left the shop radius" : "🏪 Came inside the shop radius",
-      [`Employee: ${m.name || ""}`, m.place && m.place !== "Shop" ? `Place: ${m.place}` : "", `Distance: ${Math.round(m.distance ?? 0)} m`].filter(Boolean).join(" · ")));
     const flags = {};
     attDays(withLunch((S.attendance || []).map((a) => ({ ...a, ms: a.ms || tms(a.time) }))), settings).forEach((r) => (flags[r.uid + "_" + r.date] = r));
     lunches.forEach((l) => add("att", l.ms, "🍱 Lunch break", [`Employee: ${l.name || ""}`, `Started: ${tstr(l.ms)}`, `Back by: ${tstr(l.ms + LUNCH_MIN * 60000)}`].join(" · ")));
@@ -931,13 +800,12 @@ export function initShop(ctx) {
   const bump = () => { updateBell(); renderNotes(); };
 
   window.SH = {
-    open, close, go, openCalc, closeCalc, cpick: (v) => pickCalcItem(v), cset, carea: (i, k, v) => { careaSet(i, k, v); if (k === "kind" || k === "unit") renderCalc(); },
-    cadd: caddArea, cdel: cdelArea, ctoQuote, cshare,
+    open, close, go,
     typing: () => { editing = true; }, rqty, rsend, rcopy, deadDays, deadShare,
     cgive, creceive, cremind, cstate, cfilter, csearch, cdelEntry, cancelForm,
     dayAt, dayShare, dayPrint, hm: hmSet, hu, saveSet, esReset, empShift,
     openNotes, closeNotes, noteKind
   };
   const getLunches = () => lunches;
-  return { start, getSettings, getLunches, refresh, monthAttendance, openCalc, bump };
+  return { start, getSettings, getLunches, refresh, monthAttendance, bump };
 }

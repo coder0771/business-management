@@ -153,9 +153,9 @@ service cloud.firestore {
             && (resource.data.get('adminUID', '') == request.auth.uid
                 || resource.data.get('ownerUid', '') == request.auth.uid));
 
-      // owner can change anything; other admins the radius settings and the company name
+      // owner can change anything; other admins only the company name
       allow update: if isOwner(cid)
-        || (isAdmin(cid) && changesOnly(['geo', 'shopGeo', 'companyName', 'companyNameLower']));
+        || (isAdmin(cid) && changesOnly(['companyName', 'companyNameLower']));
       allow delete: if isOwner(cid) || isDeveloper();
 
       // ----- secrets: admin password hash + join code hash (owner only) -----
@@ -228,40 +228,6 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid;
       }
 
-      // ----- 🎬 marketing: what was posted to Facebook / Instagram (owner / admins only) -----
-      match /mktPosts/{id} {
-        allow read, write: if isAdmin(cid);
-        allow delete: if isDeveloper();
-      }
-
-      // ----- 🎨 AI Marketing Studio: media library, saved designs and own templates (owner / admins only) -----
-      // each image / design is one record under 1 MB (the app makes pictures smaller before saving)
-      match /mktAssets/{id} {
-        allow read: if isAdmin(cid) || isDeveloper();
-        allow create, update: if isAdmin(cid) && request.resource.data.get('thumb', '').size() < 120000;
-        allow delete: if isAdmin(cid) || isDeveloper();
-      }
-      match /mktAssetData/{id} {
-        allow read: if isAdmin(cid) || isDeveloper();
-        allow create, update: if isAdmin(cid) && request.resource.data.img is string && request.resource.data.img.size() < 1000000;
-        allow delete: if isAdmin(cid) || isDeveloper();
-      }
-      match /mktDesigns/{id} {
-        allow read: if isAdmin(cid) || isDeveloper();
-        allow create, update: if isAdmin(cid);
-        allow delete: if isAdmin(cid) || isDeveloper();
-      }
-      match /mktDesignData/{id} {
-        allow read: if isAdmin(cid) || isDeveloper();
-        allow create, update: if isAdmin(cid) && request.resource.data.json is string;
-        allow delete: if isAdmin(cid) || isDeveloper();
-      }
-      match /mktTemplates/{id} {
-        allow read: if isAdmin(cid) || isDeveloper();
-        allow create, update: if isAdmin(cid);
-        allow delete: if isAdmin(cid) || isDeveloper();
-      }
-
       // ----- customer credit ledger (udhaar) and reminder dates: owner / admins only -----
       match /credit/{id} {
         allow read, write: if isAdmin(cid);
@@ -307,20 +273,6 @@ service cloud.firestore {
           // only after that day's Attendance In
           && exists(/databases/$(database)/documents/companies/$(cid)/attendance/$(lunchId));
         allow delete: if isAdmin(cid) || isDeveloper();
-      }
-
-      // ----- extra geo-fence places for attendance -----
-      match /places/{placeId} {
-        allow read: if isMember(cid);
-        allow write: if isAdmin(cid);
-        allow delete: if isDeveloper();
-      }
-
-      // ----- movement log -----
-      match /movements/{movementId} {
-        allow read: if isAdmin(cid);
-        allow create: if isMember(cid) && request.resource.data.uid == request.auth.uid;
-        allow delete: if isDeveloper();
       }
 
       // ----- owner's private notes -----
@@ -399,12 +351,6 @@ service cloud.firestore {
         allow read: if isMember(cid);
         allow write: if isAdmin(cid);
         allow delete: if isDeveloper();
-      }
-      // AI key for photo reading (memo scan, products from a photo, Tally bills): set ONLY by the developer
-      // (developer console). The company's members can read it so their phones can read photos.
-      match /aiConfig/{id} {
-        allow read: if isMember(cid) || isDeveloper();
-        allow write, delete: if isDeveloper();
       }
       // large stock item photos (the small one is kept on the item itself)
       match /itemPhotos/{itemId} {

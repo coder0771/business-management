@@ -60,10 +60,10 @@ export function initUI(ctx) {
   const num = (n) => (Number(n) || 0).toLocaleString("en-IN");
   const V = { emp: { q: "", st: "ALL" }, page: "dashboard", range: 7, tx: { q: "", type: "ALL", from: "", to: "" } };
   // windows that are shown as pages inside the layout (their own code is unchanged)
-  const PAGE_MODALS = ["appearanceModal", "historyModal", "staffModal", "movementModal", "attendanceModal", "shopModal", "enquiryModal", "taskModal", "empTaskModal", "suiteModal", "myWorkModal", "mktModal", "settingsModal"];
+  const PAGE_MODALS = ["appearanceModal", "historyModal", "staffModal", "attendanceModal", "shopModal", "enquiryModal", "taskModal", "empTaskModal", "suiteModal", "myWorkModal", "settingsModal"];
   const W = (f) => () => { const fn = f(); if (typeof fn === "function") fn(); };
-  const CLOSERS = { suiteModal: W(() => window.SU && SU.close), myWorkModal: W(() => window.SU && SU.closeMy), shopModal: W(() => window.SH && SH.close), mktModal: W(() => window.MK && MK.close),
-    enquiryModal: W(() => window.EQ && EQ.close), historyModal: W(() => window.closeHistoryModal), staffModal: W(() => window.closeStaffModal), movementModal: W(() => window.closeMovementModal),
+  const CLOSERS = { suiteModal: W(() => window.SU && SU.close), myWorkModal: W(() => window.SU && SU.closeMy), shopModal: W(() => window.SH && SH.close),
+    enquiryModal: W(() => window.EQ && EQ.close), historyModal: W(() => window.closeHistoryModal), staffModal: W(() => window.closeStaffModal),
     attendanceModal: W(() => window.closeAttendanceModal), taskModal: W(() => window.closeTaskModal), empTaskModal: W(() => window.closeEmpTaskModal), settingsModal: W(() => window.closeSettingsModal) };
 
   /* ---------------- layout: pages, sidebar, theme ---------------- */
@@ -78,13 +78,10 @@ export function initUI(ctx) {
   function go(page) {
     closePageModals();
     V.page = page;
-    if (page === "location" && !isAdmin()) page = "dashboard";
-    V.page = page;
-    ["dashboard", "inventory", "location"].forEach((p) => $("pg-" + p) && $("pg-" + p).classList.toggle("hidden", p !== page));
+    ["dashboard", "inventory"].forEach((p) => $("pg-" + p) && $("pg-" + p).classList.toggle("hidden", p !== page));
     drawer(false);
     markActive();
     if (page === "dashboard") renderDashboard();
-    renderGeo();
     const main = document.querySelector(".pages"); if (main) main.scrollTop = 0;
     window.scrollTo(0, 0);
   }
@@ -162,7 +159,7 @@ export function initUI(ctx) {
 
   /* ---------------- dashboard ---------------- */
   let timer = null;
-  function refresh() { clearTimeout(timer); timer = setTimeout(() => { renderGeo(); badges();
+  function refresh() { clearTimeout(timer); timer = setTimeout(() => { badges();
     const sd = $("staffDisplay"), sn = $("staffNames"); if (sd && sn) sd.title = "Employees: " + sn.innerText; if (V.page === "dashboard" && !$("app").classList.contains("hidden")) renderDashboard(); renderTx(); renderAttSummary(); renderStaffCards(); }, 120); }
   const card = (icon, tone, label, value, sub, trend) => `<div class="stat-card tone-${tone}">
       <div class="stat-ic">${ic(icon)}</div>
@@ -190,7 +187,6 @@ export function initUI(ctx) {
     document.querySelectorAll("[data-range]").forEach((b) => b.classList.toggle("on", Number(b.dataset.range) === V.range));
     // employee: attendance card
     const ea = $("empAttCard"); if (ea) ea.classList.toggle("hidden", admin);
-    renderGeo();
   }
   function smooth(pts) {
     if (pts.length < 2) return "";
@@ -268,33 +264,11 @@ export function initUI(ctx) {
   let rz = null, lastW = window.innerWidth;
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40 && V.page === "dashboard") { lastW = window.innerWidth; renderDashboard(); } }, 250); });
 
-  /* ---------------- attendance location (owner) ---------------- */
-  function renderGeo() {
-    const S = st(), admin = isAdmin(), g = S.geo, sg = S.shopGeo;
-    const w = $("geoWarn");
-    if (w) {
-      const show = admin && V.page === "dashboard";
-      w.classList.toggle("hidden", !show);
-      w.classList.toggle("ok", !!g);
-      if (show) w.innerHTML = g
-        ? `<div class="warn-txt"><span class="stat-ic tone-green">${ic("map-pin")}</span><div><h3>Attendance by location is on</h3>
-          <p class="page-sub"><span>Geo-fence: ${esc(g.radius)} m</span> · <span>${sg ? "Shop radius tracking: " + esc(sg.radius) + " m" : "Shop radius tracking is off"}</span></p></div></div>
-          <button class="btn btn-ghost" onclick="UI.go('location')">${ic("settings")}Location settings</button>`
-        : `<div class="warn-txt"><span class="stat-ic tone-amber">${ic("map-pin")}</span><div><h3>Attendance location is not set</h3>
-          <p class="page-sub">Save the shop's location (geo-fence) so employees can mark Attendance In / Out from the shop.</p></div></div>
-          <button class="btn btn-primary" onclick="UI.go('location')">${ic("map-pin")}Set location</button>`;
-    }
-    const el = $("geoStatus"); if (!el) return;
-    const line = (on, title, txt) => `<div class="loc-chip ${on ? "on" : "off"}">${ic(on ? "circle-check" : "triangle-alert")}<div><b>${title}</b><div class="hint notr">${txt}</div></div></div>`;
-    el.innerHTML = line(!!g, g ? "Attendance geo-fence is on" : "Attendance geo-fence is not set", g ? `${Number(g.lat).toFixed(5)}, ${Number(g.lng).toFixed(5)} · ${g.radius} m` : "-")
-      + line(!!sg, sg ? "Shop radius tracking is on" : "Shop radius tracking is off", sg ? `${Number(sg.lat).toFixed(5)}, ${Number(sg.lng).toFixed(5)} · ${sg.radius} m` : "-");
-  }
-
   /* ---------------- quick actions ---------------- */
   function quick(kind) {
     if (kind === "add") { addPanel(true); setTimeout(() => $("itemName") && $("itemName").focus(), 50); return; }
     if (kind === "enquiry") return open(() => { EQ.open(); if (EQ.newForm) EQ.newForm(); });
-    if (kind === "tile") return SH.openCalc();
+    if (kind === "find") { go("inventory"); setTimeout(() => $("search") && $("search").focus(), 50); return; }
     pickItem({ in: "Stock In – choose the product", out: "Stock Out – choose the product", hold: "Hold / Release – choose the product" }[kind] || "Choose the product");
     // Stock Out: a whole bill can also be read from a photo
     const ph = $("pickOutPhoto"); if (ph) ph.classList.toggle("hidden", kind !== "out");
@@ -338,7 +312,6 @@ export function initUI(ctx) {
       ${hist.length ? `<h4 class="task-sec">Recent movements</h4><div class="table-wrap"><table class="ptable"><thead><tr><th>Time</th><th>Action</th><th>Qty</th><th>By</th></tr></thead><tbody>${hist.map((x) =>
         `<tr><td data-l="Time">${x.ms ? fmtDT(new Date(x.ms)) : ""}</td><td data-l="Action">${esc(x.action || "")}</td><td data-l="Qty"><b>${esc(x.qty ?? "")}</b></td><td data-l="By" class="notr">${esc(x.user || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <div class="dlg-btns">${isAdmin() ? `<button class="btn btn-danger" onclick="UI.closeDetails(); deleteItemById('${esc(id)}')">${ic("trash-2")}Delete</button>` : ""}
-        <button class="btn btn-ghost" onclick="UI.closeDetails(); SH.openCalc('${esc(id)}')">${ic("calculator")}Calculator</button>
         <button class="btn btn-primary" onclick="UI.closeDetails(); editItem('${esc(id)}')">${ic("arrow-left-right")}Update stock</button></div>`;
     $("detailModal").classList.add("open");
   }
@@ -401,10 +374,9 @@ export function initUI(ctx) {
       const lunchEnd = a && a.lunchAt ? a.lunchAt + 3600000 : 0, onLunch = lunchEnd && !a.outMs && Date.now() < lunchEnd;
       const tm = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true });
       const status = onLunch ? `<span class="st st-hold">🍱 On lunch till ${tm(lunchEnd)}</span>` : a ? (a.outMs ? `<span class="st st-info">Checked out</span>` : a.late ? `<span class="st st-hold">Late today</span>` : `<span class="st st-ok">Present today</span>`) : `<span class="st st-out">Not in today</span>`;
-      const where = s.presence === "OUT" ? `<span class="st st-low">Outside shop</span>` : s.presence === "IN" ? `<span class="st st-ok">Inside shop</span>` : "";
       return `<div class="emp-card"><div class="emp-top"><span class="avatar lg">${esc(String(s.name || "?").charAt(0).toUpperCase())}</span>
         <div class="emp-id"><b class="notr">${esc(s.name || "")}</b><div class="hint notr">${esc(s.email || "-")}</div><span class="role-chip">Employee</span></div></div>
-        <div class="emp-meta">${status} ${where}${shiftChip(s.uid)}<div class="hint">Joined: ${s.joinedAt && s.joinedAt.toDate ? fmtD(s.joinedAt.toDate()) : "-"}${a && a.inMs ? " · In: " + new Date(a.inMs).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }) : ""}</div></div>
+        <div class="emp-meta">${status} ${shiftChip(s.uid)}<div class="hint">Joined: ${s.joinedAt && s.joinedAt.toDate ? fmtD(s.joinedAt.toDate()) : "-"}${a && a.inMs ? " · In: " + new Date(a.inMs).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }) : ""}</div></div>
         <div class="emp-act"><button class="btn-ghost" onclick="SH.empShift('${esc(s.uid)}')">${ic("clock")} Shift</button><button class="btn-ghost danger" onclick="removeEmployee('${esc(s.uid)}')">${ic("user-x")} Remove</button></div></div>`;
     }).join("");
   }
@@ -468,7 +440,7 @@ export function initUI(ctx) {
     if (document.body.classList.contains("drawer-open")) { drawer(false); return true; }
     return false;
   };
-  // BACK / Escape inside the app with no window open: Inventory / Attendance Location -> Dashboard
+  // BACK / Escape inside the app with no window open: Inventory -> Dashboard
   window.__uiBack = () => {
     if ($("app").classList.contains("hidden") || document.body.classList.contains("page-modal-open")) return false;
     if (V.page !== "dashboard") { go("dashboard"); return true; }
@@ -482,7 +454,6 @@ export function initUI(ctx) {
     else {
       if (lb && lb.parentNode !== document.body) document.body.appendChild(lb); closePageModals(); drawer(false); prof(false);
       if (id !== "boot") TH.load(null); // start screens and the developer console: the original colours
-      if (window.STUDIO && window.STUDIO.isOpen()) window.STUDIO.close(true);
       // leaving the app (logout, developer console): no window of the app stays open
       document.querySelectorAll(".modal-overlay.open").forEach((m) => { if (m.id !== "confirmModal" && m.id !== "promptModal") m.classList.remove("open"); });
     }
