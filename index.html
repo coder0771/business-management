@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Inventory - Live Workspace</title>
+<meta name="theme-color" content="#073B25">
+<script>/* first visit without a saved login: show the landing page (index.html?app always opens the app) */
+try{if(!/[?&]app\b/.test(location.search)&&!localStorage.getItem("pi_skip_landing")&&!localStorage.getItem("pi_session")&&!sessionStorage.getItem("pi_session"))location.replace("landing.html")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<script>/* open in the person's saved colours straight away (the full theme loads after login) */
+try{var t=JSON.parse(localStorage.getItem("pi_theme_vars")||"null"),r=document.documentElement;if(t&&t.v){for(var k in t.v)r.style.setProperty(k,t.v[k]);r.setAttribute("data-theme",t.d?"dark":"light")}else r.setAttribute("data-theme","light")}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=20261212-4">
+<link rel="stylesheet" href="auth.css?v=20261212-4">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><!-- Lucide icons (ISC license) --><symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol><symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol><symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol><symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-arrow-down-to-line" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol><symbol id="i-arrow-up-from-line" viewBox="0 0 24 24"><path d="m18 9-6-6-6 6"/><path d="M12 3v14"/><path d="M5 21h14"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol><symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol><symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol><symbol id="i-indian-rupee" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-package-x" viewBox="0 0 24 24"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/><path d="m17 13 5 5m-5 0 5-5"/></symbol><symbol id="i-circle-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></symbol><symbol id="i-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></symbol><symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-message-square-plus" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol><symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol><symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-log-in" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></symbol><symbol id="i-chart-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol></svg>
+
+<!-- LOGIN: background stage + side story (desktop) shown on every sign-in screen -->
+<div id="authStage" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="auth-dots"></b></div>
+<aside id="authSide">
+    <a class="as-brand" href="landing.html"><span class="as-logo"><svg class="ic"><use href="#i-boxes"/></svg></span><b class="notr">Pro Inventory</b></a>
+    <h1 class="as-h"><span>Your whole business,</span><br><span>one live screen.</span></h1>
+    <div class="as-live" id="asLive"></div>
+    <ul class="as-points">
+        <li><svg class="ic"><use href="#i-package"/></svg><span>Stock In and Out by lot, from Excel, a photo or a PDF</span></li>
+        <li><svg class="ic"><use href="#i-map-pin"/></svg><span>Attendance only inside the workplace</span></li>
+        <li><svg class="ic"><use href="#i-shield-check"/></svg><span>Salaries stay with the owner</span></li>
+    </ul>
+</aside>
+
+<!-- shown while the app checks who is signed in (stops the login screen flashing on refresh) -->
+<div id="boot" class="auth-box"><div class="boot-ring" aria-hidden="true"></div><h2>Loading...</h2><p style="color:#777">Please wait</p></div>
+
+<div id="loginPage" class="auth-box hidden">
+    <div class="auth-brand"><span class="sb-logo"><svg class="ic"><use href="#i-boxes"/></svg></span><b class="notr">Pro Inventory</b></div>
+    <h2>Inventory Login</h2>
+    <p class="auth-sub">Sign in to open your business.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Sign-in method">
+        <span class="auth-knob" aria-hidden="true"></span>
+        <button type="button" role="tab" data-tab="google" aria-selected="true">Google</button>
+        <button type="button" role="tab" data-tab="email" aria-selected="false">Email</button>
+        <button type="button" role="tab" data-tab="phone" aria-selected="false">Mobile</button>
+    </div>
+    <div class="auth-panel" data-panel="google">
+        <button class="google-btn" onclick="googleLogin()"><svg viewBox="0 0 48 48" aria-hidden="true" class="g-logo"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
+        <p class="auth-hint">Fastest: one tap with the Google account on this phone.</p>
+    </div>
+    <div class="auth-panel hidden" data-panel="email">
+        <label class="afld"><svg class="ic"><use href="#i-user-round"/></svg><input id="email" type="email" placeholder="Email" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()"></label>
+        <label class="afld"><svg class="ic"><use href="#i-shield-check"/></svg><input id="password" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')emailLogin()"></label>
+        <p class="caps hidden">Caps Lock is on</p>
+        <div class="auth-row">
+            <button class="auth-btn" onclick="emailLogin()">Login</button>
+            <button class="auth-btn auth-btn-alt" onclick="signup()">Signup</button>
+        </div>
+    </div>
+    <div class="auth-panel hidden" data-panel="phone">
+        <label class="afld"><span class="fld-pre notr">📱</span><input id="phone" type="tel" placeholder="Mobile number e.g. +919876543210" autocomplete="tel" onkeydown="if(event.key==='Enter')sendOtp()"></label>
+        <button id="sendOtpBtn" class="auth-btn" onclick="sendOtp()">Send OTP</button>
+        <div id="otpBox" class="hidden">
+            <input id="otp" class="otp-in" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" onkeydown="if(event.key==='Enter')verifyOtp()">
+            <button class="auth-btn" onclick="verifyOtp()">Verify &amp; Login</button>
+        </div>
+    </div>
+    <p class="auth-more"><a href="landing.html">✨ See what Pro Inventory can do</a></p>
+    <div class="dev-credit">
+        <div>Developed by <b class="notr">Dhairya Agrawal</b></div>
+        <a class="notr" href="mailto:agrawaldhairya222@gmail.com">✉ agrawaldhairya222@gmail.com</a>
+    </div>
+</div>
+<div id="recaptcha-container"></div>
+
+<!-- ROLE -->
+<div id="rolePage" class="auth-box hidden">
+    <h2>Select Role</h2>
+    <p class="auth-sub">How will you use Pro Inventory?</p>
+    <div class="pick-grid">
+        <button class="role-btn pick-card" onclick="chooseAdmin()"><span class="pick-ico"><svg class="ic"><use href="#i-briefcase"/></svg></span><b>Owner (Admin)</b><small>Manage stock, staff, salaries and reports</small></button>
+        <button class="role-btn pick-card pick-alt" onclick="chooseEmployee()"><span class="pick-ico"><svg class="ic"><use href="#i-user-check"/></svg></span><b>Employee</b><small>Mark attendance, add enquiries, see your tasks</small></button>
+    </div>
+    <button class="auth-link" onclick="logout()"><svg class="ic"><use href="#i-log-out"/></svg>Logout / Switch Account</button>
+</div>
+
+<!-- ADMIN CHOICE -->
+<div id="adminChoicePage" class="auth-box hidden">
+    <h2>Admin Portal</h2>
+    <p class="auth-sub">Do you have a company already?</p>
+    <div class="pick-grid">
+        <button class="role-btn pick-card" onclick="showCreateCompany()"><span class="pick-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span><b>Create New Company</b><small>Start fresh: name, password and a join code</small></button>
+        <button class="role-btn pick-card pick-alt" onclick="showCompanyLogin()"><span class="pick-ico"><svg class="ic"><use href="#i-building-2"/></svg></span><b>Existing Company Login</b><small>Open the company you already have</small></button>
+    </div>
+    <button class="auth-link" onclick="backToRole()"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+</div>
+
+<!-- CREATE COMPANY -->
+<div id="createCompanyPage" class="auth-box hidden">
+    <h2>Setup New Company</h2>
+    <div class="co-preview" aria-hidden="true"><span class="co-ava" id="coAva">?</span><div><b id="coName" class="notr">Your company</b><small id="coCode"></small></div></div>
+    <label class="afld"><svg class="ic"><use href="#i-store"/></svg><input id="companyName" placeholder="Company Name" autocomplete="organization"></label>
+    <label class="afld"><svg class="ic"><use href="#i-shield-check"/></svg><input id="adminPassword" type="password" placeholder="Set Admin Password" autocomplete="new-password"></label>
+    <div class="meter" aria-hidden="true"><i></i></div><p class="meter-txt" id="pwTxt"></p>
+    <label class="afld"><svg class="ic"><use href="#i-users"/></svg><input id="joinCode" placeholder="Set Employee Join Code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button type="button" class="fld-btn" id="suggestCode" title="Suggest a code">🎲</button></label>
+    <p class="auth-hint">Employees type this code once to join. Keep it simple, change it any time.</p>
+    <button class="auth-btn" onclick="createCompany()">Initialize Company</button>
+    <button class="auth-link" onclick="backToAdminChoice()"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+</div>
+
+<!-- EXISTING COMPANY: NAME -->
+<div id="companyLoginPage" class="auth-box hidden">
+    <h2>Enter Company Name</h2>
+    <label class="afld"><svg class="ic"><use href="#i-search"/></svg><input id="loginCompany" placeholder="Company Name" autocorrect="off" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')findCompany()"></label>
+    <button class="auth-btn" onclick="findCompany()">Next</button>
+    <button class="auth-link" onclick="backToAdminChoice()"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+</div>
+
+<!-- EXISTING COMPANY: PASSWORD -->
+<div id="adminPasswordPage" class="auth-box hidden">
+    <h2>Admin Password</h2>
+    <p class="co-chip">Company: <strong id="companyLabel"></strong></p>
+    <label class="afld"><svg class="ic"><use href="#i-shield-check"/></svg><input id="loginAdminPassword" type="password" placeholder="Enter Admin Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"></label>
+    <p class="caps hidden">Caps Lock is on</p>
+    <button class="auth-btn" onclick="adminLogin()">Login to Dashboard</button>
+    <button class="auth-link" onclick="backToAdminChoice()"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+</div>
+
+<!-- EMPLOYEE -->
+<div id="employeePage" class="auth-box hidden">
+    <h2>Employee Join</h2>
+    <div class="co-preview" aria-hidden="true"><span class="co-ava emp" id="empAva">?</span><div><b id="empHello">Hello!</b><small id="empWhere"></small></div></div>
+    <label class="afld"><svg class="ic"><use href="#i-user-round"/></svg><input id="employeeName" placeholder="Your Name" autocomplete="name"></label>
+    <label class="afld"><svg class="ic"><use href="#i-store"/></svg><input id="employeeCompanyName" placeholder="Company Name" autocorrect="off" autocomplete="off" spellcheck="false"></label>
+    <label class="afld"><svg class="ic"><use href="#i-users"/></svg><input id="employeeJoinCode" placeholder="Company Join Code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')employeeLogin()"></label>
+    <p class="auth-hint">Ask the owner for the company name and join code.</p>
+    <button class="auth-btn" onclick="employeeLogin()">Join Dashboard</button>
+    <button class="auth-link" onclick="backToRole()"><svg class="ic"><use href="#i-chevron-left"/></svg>Back</button>
+</div>
+
+<!-- DEVELOPER LOGIN -->
+<div id="devLoginPage" class="auth-box hidden">
+    <h2>Developer Access</h2>
+    <p id="devPrompt" style="color:#555">Enter developer name</p>
+    <input id="devInput" type="text" style="width:90%" autocomplete="off" onkeydown="if(event.key==='Enter')devNext()">
+    <button class="auth-btn" onclick="devNext()" style="width:90%; margin-top:10px;">Next</button>
+    <br><button onclick="chooseEmployee()" style="color:#666; background:none; text-decoration:underline;">Back</button>
+</div>
+
+<!-- DEVELOPER CONSOLE -->
+<div id="developerPage" class="hidden">
+    <header id="workspaceHeader">
+        <div><strong>🛠 DEVELOPER CONSOLE</strong> <span style="font-size:0.7em; background:var(--neon); color:black; padding:2px 6px; border-radius:4px; margin-left:5px;"><span id="devCount">0</span> companies</span></div>
+        <div>
+            <button class="auth-btn" onclick="loadDevData()" style="background:#0056b3;">⟳ Refresh</button>
+            <button class="auth-btn" onclick="devExit()">Back</button>
+            <button class="auth-btn" onclick="logout()" style="padding:5px 10px; font-size:0.8em;">Logout</button>
+        </div>
+    </header>
+    <div id="devBody" style="width:90%; max-width:1000px; margin:20px auto;"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sb-brand">
+            <span class="sb-logo"><svg class="ic"><use href="#i-boxes"/></svg></span>
+            <div class="sb-brand-txt"><b class="notr">Pro Inventory</b><small id="companyTitle" class="notr">COMPANY</small></div>
+            <button class="icon-btn sb-collapse" onclick="UI.collapse()" title="Collapse the menu"><svg class="ic ic-close"><use href="#i-panel-left-close"/></svg><svg class="ic ic-open"><use href="#i-panel-left-open"/></svg></button>
+        </div>
+        <nav class="sb-nav" aria-label="Main menu">
+            <div class="sb-sec">Main</div>
+            <button class="nav-item" data-go="dashboard" onclick="UI.go('dashboard')" title="Dashboard"><svg class="ic"><use href="#i-layout-dashboard"/></svg><span class="nav-txt">Dashboard</span></button>
+            <button class="nav-item" data-go="inventory" onclick="UI.go('inventory')" title="Inventory"><svg class="ic"><use href="#i-package"/></svg><span class="nav-txt">Inventory</span></button>
+            <button id="historyBtn" class="nav-item hidden" data-modal="historyModal" onclick="UI.open(showHistoryModal)" title="Transactions"><svg class="ic"><use href="#i-arrow-left-right"/></svg><span class="nav-txt">Transactions</span></button>
+            <button id="enquiryBtn" class="nav-item" data-modal="enquiryModal" onclick="UI.open(EQ.open)" title="Enquiries"><svg class="ic"><use href="#i-clipboard-list"/></svg><span class="nav-txt">Enquiries</span><span id="eqBadge" class="badge-low nav-badge hidden">0</span></button>
+            <button id="taskMgmtBtn" class="nav-item hidden" data-modal="taskModal" onclick="UI.open(showTaskModal)" title="Tasks"><svg class="ic"><use href="#i-list-checks"/></svg><span class="nav-txt">Tasks</span><span id="taskBadge" class="badge-low nav-badge hidden">0</span></button>
+            <button id="taskEmpBtn" class="nav-item hidden" data-modal="empTaskModal" onclick="UI.open(showEmpTaskModal)" title="My Tasks"><svg class="ic"><use href="#i-list-checks"/></svg><span class="nav-txt">My Tasks</span><span id="taskEmpBadge" class="badge-low nav-badge hidden">0</span></button>
+            <button id="myWorkBtn" class="nav-item hidden" data-modal="myWorkModal" onclick="UI.open(SU.openMy)" title="My Work"><svg class="ic"><use href="#i-briefcase"/></svg><span class="nav-txt">My Work</span><span id="myWorkBadge" class="badge-low nav-badge hidden">0</span></button>
+
+            <div class="sb-sec admin-only">Team</div>
+            <button id="staffDisplay" class="nav-item hidden" data-modal="staffModal" onclick="UI.open(showStaffModal)" title="Employees"><svg class="ic"><use href="#i-users"/></svg><span class="nav-txt">Employees</span><span id="staffCount" class="nav-count"></span><span id="staffNames" class="hidden">None</span></button>
+            <button id="viewAttBtn" class="nav-item hidden" data-modal="attendanceModal" onclick="UI.open(showAttendanceModal)" title="Attendance"><svg class="ic"><use href="#i-calendar-check"/></svg><span class="nav-txt">Attendance</span></button>
+            <button id="movementBtn" class="nav-item hidden" data-modal="movementModal" onclick="UI.open(showMovementModal)" title="Movement Log"><svg class="ic"><use href="#i-footprints"/></svg><span class="nav-txt">Movement Log</span><span id="moveBadge" class="badge-low nav-badge hidden">0</span></button>
+            <button id="geoNavBtn" class="nav-item admin-only" data-go="location" onclick="UI.go('location')" title="Attendance Location"><svg class="ic"><use href="#i-map-pin"/></svg><span class="nav-txt">Attendance Location</span></button>
+            <button id="placesBtn" class="nav-item hidden" onclick="UI.drawer(false); showPlacesModal()" title="Geo-Fence Places"><svg class="ic"><use href="#i-store"/></svg><span class="nav-txt">Geo-Fence Places</span></button>
+
+            <div class="sb-sec">Business</div>
+            <button id="shopBtn" class="nav-item hidden" data-modal="shopModal" onclick="UI.open(SH.open)" title="Reports"><svg class="ic"><use href="#i-chart-column"/></svg><span class="nav-txt">Reports</span></button>
+            <button id="suiteBtn" class="nav-item hidden" data-modal="suiteModal" onclick="UI.open(SU.open)" title="Business Suite"><svg class="ic"><use href="#i-rocket"/></svg><span class="nav-txt">Business Suite</span><span id="suiteBadge" class="badge-low nav-badge hidden">0</span></button>
+            <button id="mktBtn" class="nav-item hidden" data-modal="mktModal" onclick="UI.open(MK.open)" title="Marketing"><svg class="ic"><use href="#i-megaphone"/></svg><span class="nav-txt">Marketing</span></button>
+            <button id="studioBtn" class="nav-item hidden" onclick="UI.drawer(false); STUDIO.open()" title="AI Marketing Studio"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-txt">AI Marketing Studio</span></button>
+            <button id="tileBtn" class="nav-item" onclick="UI.drawer(false); SH.openCalc()" title="Tile Calculator"><svg class="ic"><use href="#i-calculator"/></svg><span class="nav-txt">Tile Calculator</span></button>
+
+            <div class="sb-sec admin-only">System</div>
+            <button id="settingsBtn" class="nav-item hidden" data-modal="settingsModal" onclick="UI.open(showSettingsModal)" title="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-txt">Settings</span></button>
+        </nav>
+        <div class="sb-profile">
+            <span id="sbAvatar" class="avatar notr">U</span>
+            <div class="sb-user"><b id="sbName" class="notr">User</b><small id="sbRole">Owner (Admin)</small></div>
+            <button class="icon-btn" onclick="logout()" title="Logout"><svg class="ic"><use href="#i-log-out"/></svg></button>
+        </div>
+    </aside>
+    <div class="sb-backdrop" onclick="UI.drawer(false)"></div>
+
+    <div class="main">
+        <!-- TOP BAR -->
+        <header id="workspaceHeader" class="topbar">
+            <button class="icon-btn tb-menu" onclick="UI.drawer(true)" title="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+            <div class="tb-search">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <input id="globalSearch" type="search" placeholder="Search products, shades, godowns..." autocomplete="off" oninput="UI.search(this.value)" onkeydown="if(event.key==='Enter'){UI.search(this.value)}">
+                <kbd class="notr">Ctrl K</kbd>
+            </div>
+            <div class="tb-right">
+                <div class="tb-company"><span id="tbCompany" class="notr"></span><span id="roleBadge" class="role-chip"></span></div>
+                <button id="noteBtn" class="icon-btn hidden" onclick="SH.openNotes()" title="Notifications"><svg class="ic"><use href="#i-bell"/></svg><span id="noteBadge" class="badge-low dot-badge hidden">0</span></button>
+                <button id="themeBtn" class="icon-btn" onclick="UI.theme()" title="Light / dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+                <div class="profile">
+                    <button class="prof-btn" onclick="UI.prof()" title="Profile"><span id="uiAvatar" class="avatar notr">U</span><span id="uiName" class="prof-name notr">User</span><svg class="ic ic-sm"><use href="#i-chevron-down"/></svg></button>
+                    <div id="profMenu" class="prof-menu hidden">
+                        <div class="pm-head"><b id="pmName" class="notr"></b><small id="pmMail" class="notr"></small><small id="pmCompany" class="notr"></small></div>
+                        <button class="pm-item admin-only" onclick="UI.prof(false); UI.open(showSettingsModal)"><svg class="ic"><use href="#i-settings"/></svg>Company Settings</button>
+                        <button class="pm-item admin-only" onclick="UI.prof(false); EQ.openKit()"><svg class="ic"><use href="#i-message-square-plus"/></svg>Social links &amp; messages</button>
+                        <button class="pm-item admin-only" onclick="UI.prof(false); UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Attendance Location</button>
+                        <button class="pm-item" onclick="UI.prof(false); UI.openAppearance()"><svg class="ic"><use href="#i-sparkles"/></svg>Appearance &amp; Theme</button>
+                        <div class="pm-item pm-theme"><svg class="ic"><use href="#i-sun"/></svg>Theme
+                            <span class="seg sm"><button data-theme-pick="light" onclick="UI.setTheme('light')">Light</button><button data-theme-pick="dark" onclick="UI.setTheme('dark')">Dark</button></span></div>
+                        <button class="pm-item danger" onclick="logout()"><svg class="ic"><use href="#i-log-out"/></svg>Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="pages">
+            <div id="locBanner" class="loc-banner hidden"><span id="locMsg"></span>
+                <button id="locBtn" class="auth-btn" style="background:var(--primary)" onclick="allowLocation()">📍 Allow location</button>
+                <button id="locHelpBtn" class="auth-btn hidden" style="background:#6c757d" onclick="toggleLocHelp()">How to unblock</button>
+                <div id="locHelp" class="loc-help hidden"></div></div>
+            <div id="trackStatus" class="track-status hidden"></div>
+            <div id="geoWarn" class="card warn-card hidden"></div>
+            <div id="empAttCard" class="card att-card hidden">
+                <div class="att-card-txt"><span class="stat-ic tone-green"><svg class="ic"><use href="#i-calendar-check"/></svg></span>
+                    <div><h3>Today's attendance</h3><p class="page-sub">Mark it from inside the shop. Your location is checked.</p><p id="myShift" class="page-sub hidden"></p></div></div>
+                <div class="att-card-btns">
+                    <button id="markAttBtn" class="att-btn hidden" onclick="markAttendance()">✅ Attendance In</button>
+                    <button id="lunchBtn" class="att-btn att-lunch-btn hidden" onclick="startLunch()">🍱 Lunch time</button>
+                    <button id="markOutBtn" class="att-btn att-out-btn hidden" onclick="markAttendanceOut()">🚪 Attendance Out</button>
+                </div>
+            </div>
+
+
+            <!-- DASHBOARD -->
+            <section id="pg-dashboard" class="page">
+                <div id="dashBody">
+                    <div class="page-head">
+                        <div><h1>Dashboard</h1><p class="page-sub">Live overview of your stock · <span id="dashDate"></span></p></div>
+                        <div class="page-actions">
+                            <button class="btn btn-ghost" onclick="UI.go('inventory')"><svg class="ic"><use href="#i-package"/></svg>View Inventory</button>
+                            <button class="btn btn-primary" onclick="UI.quick('add')"><svg class="ic"><use href="#i-plus"/></svg>Add Product</button>
+                        </div>
+                    </div>
+
+                    <div id="dashStats" class="stat-grid"></div>
+
+                    <div class="dash-grid">
+                        <div class="card span2 admin-only">
+                            <div class="card-head"><div><h3>Stock Movement</h3><p class="page-sub">Stock In vs Stock Out from the audit history</p></div>
+                                <div class="seg"><button data-range="7" onclick="UI.range(7)">7D</button><button data-range="30" onclick="UI.range(30)">30D</button><button data-range="90" onclick="UI.range(90)">90D</button><button data-range="365" onclick="UI.range(365)">1Y</button></div></div>
+                            <div id="chartMove"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head"><div><h3>Stock Health</h3><p class="page-sub">Available, on hold and broken boxes</p></div></div>
+                            <div id="chartHealth"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head"><div><h3>Quick Actions</h3><p class="page-sub">Most used tasks</p></div></div>
+                            <div class="quick-grid">
+                                <button class="quick-btn" onclick="UI.quick('add')"><span class="q-ic tone-green"><svg class="ic"><use href="#i-plus"/></svg></span>Add Product</button>
+                                <button class="quick-btn" onclick="UI.quick('in')"><span class="q-ic tone-teal"><svg class="ic"><use href="#i-arrow-down-to-line"/></svg></span>Stock In</button>
+                                <button class="quick-btn" onclick="UI.quick('out')"><span class="q-ic tone-orange"><svg class="ic"><use href="#i-arrow-up-from-line"/></svg></span>Stock Out</button>
+                                <button class="quick-btn" onclick="UI.quick('enquiry')"><span class="q-ic tone-blue"><svg class="ic"><use href="#i-message-square-plus"/></svg></span>Create Enquiry</button>
+                                <button class="quick-btn" onclick="UI.quick('tile')"><span class="q-ic tone-dark"><svg class="ic"><use href="#i-calculator"/></svg></span>Tile Calculator</button>
+                                <button class="quick-btn" onclick="UI.quick('hold')"><span class="q-ic tone-amber"><svg class="ic"><use href="#i-circle-pause"/></svg></span>Hold / Release</button>
+                            </div>
+                        </div>
+                        <div class="card span2 row2">
+                            <div class="card-head"><div><h3 class="admin-only">Recently Updated Inventory</h3><h3 class="emp-only">Items running low</h3></div>
+                                <button class="btn btn-ghost sm" onclick="UI.go('inventory')">View all<svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></button></div>
+                            <div id="recentBox"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head"><div><h3>Category Distribution</h3></div></div>
+                            <div id="chartCats"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INVENTORY -->
+            <section id="pg-inventory" class="page hidden">
+                <div class="page-head">
+                    <div><h1>Inventory</h1><p class="page-sub">All products with live stock, hold and broken boxes</p></div>
+                    <div class="page-actions">
+                        <div class="menu-wrap">
+                            <button class="btn btn-ghost" onclick="this.nextElementSibling.classList.toggle('hidden')"><svg class="ic"><use href="#i-download"/></svg>Export<svg class="ic ic-sm"><use href="#i-chevron-down"/></svg></button>
+                            <div class="drop-menu hidden" onclick="this.classList.add('hidden')">
+                                <button onclick="UI.exportInv('xlsx')"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Excel (.xlsx)</button>
+                                <button onclick="UI.exportInv('pdf')"><svg class="ic"><use href="#i-file-text"/></svg>PDF</button>
+                                <button onclick="exportInventory()"><svg class="ic"><use href="#i-file-text"/></svg>CSV</button>
+                            </div>
+                        </div>
+                        <button id="importBtn" class="btn btn-ghost main-nav hidden" onclick="document.getElementById('importFile').click()"><svg class="ic"><use href="#i-upload"/></svg>Import Excel</button>
+                        <button id="templateBtn" class="btn btn-ghost main-nav hidden" onclick="downloadTemplate()"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Template</button>
+                        <input id="importFile" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importInventory(this)">
+                        <div class="menu-wrap">
+                            <button class="btn btn-ghost" onclick="this.nextElementSibling.classList.toggle('hidden')" title="Read the products from a photo or PDF of a supplier bill, challan, price list or stock list"><svg class="ic"><use href="#i-image"/></svg>Add from photo / PDF<svg class="ic ic-sm"><use href="#i-chevron-down"/></svg></button>
+                            <div class="drop-menu hidden" onclick="this.classList.add('hidden')">
+                                <button onclick="document.getElementById('scanItemsCam').click()">📷 Take a photo</button>
+                                <button onclick="document.getElementById('scanItemsFile').click()">🖼 Upload a photo</button>
+                                <button onclick="document.getElementById('scanItemsPdf').click()">📄 Upload a PDF</button>
+                            </div>
+                        </div>
+                        <input id="scanItemsCam" type="file" accept="image/*" capture="environment" hidden onchange="scanItemsPhoto(this)">
+                        <input id="scanItemsFile" type="file" accept="image/*" hidden onchange="scanItemsPhoto(this)">
+                        <input id="scanItemsPdf" type="file" accept="application/pdf,.pdf" hidden onchange="scanItemsPdf(this)">
+                        <div class="menu-wrap">
+                            <button class="btn btn-ghost" onclick="this.nextElementSibling.classList.toggle('hidden')" title="Read a sale bill, delivery challan or slip and take those products out of stock"><svg class="ic"><use href="#i-arrow-up-from-line"/></svg>Stock out from photo<svg class="ic ic-sm"><use href="#i-chevron-down"/></svg></button>
+                            <div class="drop-menu hidden" onclick="this.classList.add('hidden')">
+                                <button onclick="document.getElementById('outScanCam').click()">📷 Take a photo</button>
+                                <button onclick="document.getElementById('outScanFile').click()">🖼 Upload a photo</button>
+                                <button onclick="document.getElementById('outScanPdf').click()">📄 Upload a PDF</button>
+                            </div>
+                        </div>
+                        <input id="outScanCam" type="file" accept="image/*" capture="environment" hidden onchange="outScanPhoto(this)">
+                        <input id="outScanFile" type="file" accept="image/*" hidden onchange="outScanPhoto(this)">
+                        <input id="outScanPdf" type="file" accept="application/pdf,.pdf" hidden onchange="outScanPdf(this)">
+                        <button class="btn btn-primary" onclick="UI.addPanel()"><svg class="ic"><use href="#i-plus"/></svg>Add Product</button>
+                    </div>
+                </div>
+
+                <div class="dashboard mini-stats">
+                    <div><p>Total Items</p><h2 id="totalItems">0</h2></div>
+                    <div><p>Low Stock Items</p><h2 id="lowStock">0</h2></div>
+                    <div><p>Total Valuation</p><h2>₹<span id="totalValue">0</span></h2></div>
+                </div>
+
+                <div id="addPanel" class="card add-panel hidden">
+                    <div class="card-head"><div><h3>Add New Product</h3><p class="page-sub">Fill the details and save. Stock can be added later with Stock In.</p></div>
+                        <button class="icon-btn" onclick="UI.addPanel(false)" title="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+                    <div class="scan-bar">📸 <b>Many products at once?</b> Take a photo of the supplier bill, challan or stock list and the products are read for you.
+                        <button class="btn btn-ghost sm" onclick="document.getElementById('scanItemsCam').click()">📷 Take photo</button>
+                        <button class="btn btn-ghost sm" onclick="document.getElementById('scanItemsFile').click()">🖼 Upload</button></div>
+                    <div class="form-grid">
+                        <label class="fld span2"><span>Product name</span><input id="itemName" class="main-nav" placeholder="Item Name"></label>
+                        <label class="fld"><span>Category</span><input id="itemCategory" class="main-nav" placeholder="Category (e.g. Snacks)"></label>
+                        <label class="fld"><span>Size</span><input id="itemSize" class="main-nav" placeholder="Size"></label>
+                        <label class="fld"><span>Unit</span><input id="itemUnit" class="main-nav" placeholder="Unit"></label>
+                        <label class="fld"><span>Opening stock</span><input id="itemQty" class="main-nav" type="number" min="0" placeholder="Qty"></label>
+                        <label class="fld"><span>Price (₹)</span><input id="itemPrice" class="main-nav" type="number" min="0" placeholder="Price"></label>
+                        <label class="fld"><span>Min alert</span><input id="itemMinQty" class="main-nav" type="number" min="0" placeholder="Min Alert" value="5"></label>
+                    </div>
+                    <div class="add-foot">
+                        <div class="photo-pick">
+                            <button class="btn btn-ghost main-nav" onclick="document.getElementById('newItemCam').click()"><svg class="ic"><use href="#i-image"/></svg>📷 Photo</button>
+                            <button class="btn btn-ghost main-nav" onclick="document.getElementById('newItemFile').click()"><svg class="ic"><use href="#i-upload"/></svg>🖼 Upload</button>
+                            <input id="newItemCam" type="file" accept="image/*" capture="environment" hidden onchange="pickNewItemPhoto(this)">
+                            <input id="newItemFile" type="file" accept="image/*" hidden onchange="pickNewItemPhoto(this)">
+                            <span id="newItemPhotoBox" class="hidden"><img id="newItemPreview" alt="" class="photo-thumb"><button class="bin btn-sm" onclick="clearNewItemPhoto()">✖</button></span>
+                        </div>
+                        <button class="btn btn-primary main-nav" onclick="addItem()"><svg class="ic"><use href="#i-circle-check"/></svg>Save</button>
+                    </div>
+                </div>
+
+                <div class="card inv-card">
+                    <div class="filter-row">
+                        <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="search" class="main-nav" type="search" placeholder="Search product, shade, godown..." oninput="filterInventory()"></div>
+                        <select id="categoryFilter" class="main-nav" onchange="filterInventory()" title="Category">
+                            <option value="ALL">All Categories</option>
+                        </select>
+                        <select id="statusFilter" class="main-nav" onchange="filterInventory()" title="Status">
+                            <option value="ALL">All Status</option>
+                            <option value="ok">In Stock</option>
+                            <option value="hold">On Hold</option>
+                            <option value="low">Low Stock</option>
+                            <option value="out">Out of Stock</option>
+                        </select>
+                        <select id="sortBy" class="main-nav" onchange="filterInventory()" title="Sort">
+                            <option value="name">Sort: Name A–Z</option>
+                            <option value="new">Sort: Newest first</option>
+                            <option value="qtyAsc">Sort: Stock low → high</option>
+                            <option value="qtyDesc">Sort: Stock high → low</option>
+                            <option value="value">Sort: Highest value</option>
+                            <option value="cat">Sort: Category</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                    <table class="ptable inv-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th><th>Category</th><th>Size / Unit</th><th class="num">Available</th>
+                                <th class="num">Hold</th><th class="num">Broken</th><th class="num">Price</th><th class="num">Total Value</th><th>Status</th><th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody"></tbody>
+                    </table>
+                    </div>
+                    <div id="invPager" class="pager"></div>
+                </div>
+            </section>
+
+            <!-- ATTENDANCE LOCATION (owner) -->
+            <section id="pg-location" class="page hidden">
+                <div class="page-head">
+                    <div><h1>Attendance Location</h1><p class="page-sub">Where employees can mark attendance, and the shop radius for movement tracking</p></div>
+                    <div class="page-actions">
+                        <button class="btn btn-ghost" onclick="UI.open(showAttendanceModal)"><svg class="ic"><use href="#i-calendar-check"/></svg>Attendance Log</button>
+                        <button class="btn btn-ghost" onclick="showPlacesModal()"><svg class="ic"><use href="#i-map-pin"/></svg>Shop Radius Places</button>
+                    </div>
+                </div>
+                <div id="geoStatus" class="loc-status"></div>
+                <div class="loc-grid">
+<div id="adminGeoPanel" class="card geo-panel hidden">
+            <h4 style="margin:0 0 10px 0;">📍 Attendance Geo-Fence Configuration</h4>
+            <div class="geo-row">
+                <input id="geoLat" type="number" step="any" placeholder="Latitude">
+                <input id="geoLng" type="number" step="any" placeholder="Longitude">
+                <input id="geoRadius" type="number" placeholder="Radius (m)" value="20">
+                <button onclick="getCurrentLocation()" class="btn btn-ghost">Fetch My Location</button>
+                <button onclick="saveGeoSettings()" class="btn btn-primary">Save Geo-Fence</button>
+            </div>
+            <p class="hint">Tip: 20 m works if the phone has a good GPS signal (accuracy within about 10-15 m). Fetch the location from a phone, outdoors if possible.</p>
+        </div>
+        <div id="adminShopPanel" class="card geo-panel hidden">
+            <h4 style="margin:0 0 10px 0;">🏪 Shop Radius - Employee Movement Tracking</h4>
+            <div class="geo-row">
+                <input id="shopLat" type="number" step="any" placeholder="Shop Latitude">
+                <input id="shopLng" type="number" step="any" placeholder="Shop Longitude">
+                <input id="shopRadius" type="number" placeholder="Radius (m)" value="100">
+                <button onclick="getShopLocation()" class="btn btn-ghost">Fetch My Location</button>
+                <button onclick="saveShopRadius()" class="btn btn-primary">Save Shop Radius</button>
+                <button onclick="disableShopTracking()" class="btn btn-danger">Turn Off</button>
+            </div>
+            <p class="hint">You get an alert at the top right when an employee leaves or re-enters this radius. It works while the employee has this app open on their phone.</p>
+        </div>
+                </div>
+                <div class="card loc-places">
+                    <div class="card-head"><div><h3>More places</h3><p class="page-sub">A second shop or a warehouse can be added as extra places for the shop radius.</p></div>
+                        <button class="btn btn-ghost" onclick="showPlacesModal()"><svg class="ic"><use href="#i-plus"/></svg>Manage places</button></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- PHONE: bottom menu -->
+        <nav class="bottom-nav" aria-label="Quick menu">
+            <button data-go="dashboard" onclick="UI.go('dashboard')"><svg class="ic"><use href="#i-layout-dashboard"/></svg><span>Home</span></button>
+            <button data-go="inventory" onclick="UI.go('inventory')"><svg class="ic"><use href="#i-package"/></svg><span>Inventory</span></button>
+            <button class="bn-main" onclick="UI.quick('add')" title="Add Product"><svg class="ic"><use href="#i-plus"/></svg></button>
+            <button data-modal="enquiryModal" onclick="UI.open(EQ.open)"><svg class="ic"><use href="#i-clipboard-list"/></svg><span>Enquiry</span></button>
+            <button onclick="UI.drawer(true)"><svg class="ic"><use href="#i-menu"/></svg><span>More</span><i id="moreBadge" class="more-dot hidden"></i></button>
+        </nav>
+    </div>
+</div>
+
+
+<!-- 📸 PRODUCTS READ FROM A PHOTO: check, then add -->
+<div id="scanItemsModal" class="modal-overlay" style="z-index:1450">
+    <div class="modal-content" style="width:860px; text-align:left;">
+        <div class="card-head"><div><h3 style="margin:0">📸 Products read from the photo or PDF</h3>
+            <p class="page-sub">Check every line. Untick lines you don't want, correct names and quantities, and choose an existing product to add Stock IN to it. Nothing is saved until you press Add.</p>
+            <p id="scanSupplier" class="hint"></p></div>
+            <button class="icon-btn" onclick="closeScanItems()" title="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div id="scanItemsBody" class="scan-list"></div>
+        <p class="hint">From a supplier bill the price is usually your purchase rate: change it to your selling price for new products if needed.</p>
+        <div class="dlg-btns">
+            <button class="btn btn-ghost" onclick="closeScanItems()">Cancel</button>
+            <button id="scanSaveBtn" class="btn btn-primary" onclick="saveScanItems()">Add to inventory</button>
+        </div>
+    </div>
+</div>
+
+<!-- 📤 STOCK OUT FROM A PHOTO / PDF: check every line, then take it out of stock -->
+<div id="outScanModal" class="modal-overlay" style="z-index:1450">
+    <div class="modal-content" style="width:860px; text-align:left;">
+        <div class="card-head"><div><h3 style="margin:0">📤 Stock out from the photo or PDF</h3>
+            <p class="page-sub">Check every line: the product, the shade / batch and the quantity. Untick lines you don't want. Nothing leaves the stock until you press the red button.</p>
+            <p id="outScanInfo" class="hint"></p></div>
+            <button class="icon-btn" onclick="closeOutScan()" title="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div id="outScanBody" class="scan-list"></div>
+        <div class="dlg-btns">
+            <button class="btn btn-ghost" onclick="closeOutScan()">Cancel</button>
+            <button id="outScanSaveBtn" class="btn btn-danger" onclick="saveOutScan()">Take out of stock</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHOOSE A PRODUCT (Quick actions: Stock In / Out / Hold) -->
+<div id="pickModal" class="modal-overlay" style="z-index:1500">
+    <div class="modal-content" style="width:520px; text-align:left;">
+        <div class="card-head"><h3 id="pickTitle" style="margin:0">Choose the product</h3>
+            <button class="icon-btn" onclick="document.getElementById('pickModal').classList.remove('open')" title="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div id="pickOutPhoto" class="pick-photo hidden">
+            <button class="btn btn-ghost" onclick="document.getElementById('pickModal').classList.remove('open'); document.getElementById('outScanCam').click()">📷 Stock out from a bill photo</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('pickModal').classList.remove('open'); document.getElementById('outScanFile').click()">🖼 Upload photo</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('pickModal').classList.remove('open'); document.getElementById('outScanPdf').click()">📄 PDF</button>
+        </div>
+        <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="pickSearch" type="search" placeholder="Search product..." oninput="UI.renderPick(this.value)"></div>
+        <div id="pickList" class="pick-list"></div>
+    </div>
+</div>
+
+<!-- PRODUCT DETAILS -->
+<div id="detailModal" class="modal-overlay" style="z-index:1400">
+    <div class="modal-content" style="width:640px; text-align:left;">
+        <div id="detailBody"></div>
+    </div>
+</div>
+
+<!-- TYPE A TEXT (replaces the browser's own question box) -->
+<div id="promptModal" class="modal-overlay" style="z-index:2610" role="dialog" aria-modal="true">
+    <div class="modal-content" style="width:440px; text-align:left;">
+        <h3 id="promptText" style="margin-top:0">Edit</h3>
+        <textarea id="promptInput" class="task-input" rows="3" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();promptAnswer(true)}"></textarea>
+        <div class="dlg-btns">
+            <button class="btn btn-ghost" onclick="promptAnswer(false)">Cancel</button>
+            <button class="btn btn-primary" onclick="promptAnswer(true)">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- ATTENDANCE MODAL -->
+<div id="attendanceModal" class="modal-overlay as-page">
+    <div class="modal-content">
+        <div class="page-head"><div><h1>Attendance</h1><p class="page-sub">Staff Attendance Log with check-in / check-out, hours and location</p></div>
+            <div class="page-actions">
+                <button class="btn btn-ghost admin-only" onclick="UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Location settings</button>
+                <button class="btn btn-ghost" onclick="UI.exportAtt('xlsx')"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Excel</button>
+                <button class="btn btn-ghost" onclick="UI.exportAtt('pdf')"><svg class="ic"><use href="#i-file-text"/></svg>PDF</button>
+            </div></div>
+        <div id="attSummary" class="stat-grid"></div>
+        <h4 class="task-sec">Log</h4>
+        <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table style="width:100%; color:#333; font-size:14px;">
+            <thead><tr><th>Employee</th><th>In / Out</th><th>Time</th><th>Distance</th></tr></thead>
+            <tbody id="attendanceBody"></tbody>
+        </table>
+        </div>
+        <br><button onclick="closeAttendanceModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- GEO-FENCE PLACES MODAL -->
+<div id="placesModal" class="modal-overlay">
+    <div class="modal-content" style="width:700px; text-align:left;">
+        <h3>📍 Shop Radius Places</h3>
+        <p class="hint">Add more places for the shop radius (for example a second shop or a warehouse). Employees are tracked against the main shop radius on the dashboard and these places: you get an alert only when an employee is outside all of them. Attendance still uses the main Geo-Fence on the dashboard.</p>
+        <input id="placeName" placeholder="Name of the place (e.g. Warehouse)" style="width:95%">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <input id="placeLat" type="number" step="any" placeholder="Latitude">
+            <input id="placeLng" type="number" step="any" placeholder="Longitude">
+            <input id="placeRadius" type="number" placeholder="Radius (m)" value="50" style="width:110px">
+        </div>
+        <button onclick="getPlaceLocation()" class="auth-btn" style="background:#6f42c1">Fetch My Location</button>
+        <button id="placeSaveBtn" onclick="savePlace()" class="auth-btn" style="background:var(--primary)">➕ Add Place</button>
+        <div class="table-wrap">
+        <table style="width:100%; color:#333; font-size:0.9em;">
+            <thead><tr><th>Place</th><th>Location</th><th>Radius</th><th></th></tr></thead>
+            <tbody id="placesBody"></tbody>
+        </table></div>
+        <br><button onclick="closePlacesModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- STAFF MODAL -->
+<div id="staffModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:760px;">
+        <div class="page-head"><div><h1>Employees</h1><p class="page-sub">Your team, today's attendance and where they are</p></div></div>
+        <div class="filter-row">
+            <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="empSearch" type="search" placeholder="Search employee name or email..." oninput="UI.empSet('q', this.value)"></div>
+            <select id="empStatus" onchange="UI.empSet('st', this.value)" title="Today">
+                <option value="ALL">Everyone</option><option value="present">Present today</option><option value="late">Late today</option>
+                <option value="out">Checked out</option><option value="absent">Not in today</option>
+            </select>
+            <span id="empCount" class="chip"></span>
+        </div>
+        <div id="staffCards" class="emp-grid"></div>
+        <h4 class="task-sec">All employees</h4>
+        <div class="table-wrap">
+        <table style="width:100%; color:#333; font-size:0.9em;">
+            <thead><tr><th>#</th><th>Name</th><th>Email / Phone</th><th>Joined</th><th>Location</th><th>Action</th></tr></thead>
+            <tbody id="staffTableBody"></tbody>
+        </table></div>
+        <br><button onclick="closeStaffModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- MOVEMENT MODAL -->
+<div id="movementModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:650px;">
+        <div class="page-head"><div><h1>Movement Log</h1><p class="page-sub">Employee Movement Log: when an employee leaves or enters the shop radius</p></div></div>
+        <div id="presenceList" style="text-align:left; margin-bottom:12px;"></div>
+        <table style="width:100%; color:#333; font-size:0.85em;">
+            <thead><tr><th>Employee</th><th>Event</th><th>Time</th><th>Distance</th></tr></thead>
+            <tbody id="movementBody"></tbody>
+        </table>
+        <br><button onclick="closeMovementModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- HISTORY MODAL: TRANSACTIONS PAGE -->
+<div id="historyModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:900px;">
+        <div class="page-head"><div><h1>Transactions</h1><p class="page-sub">Stock Transaction Audit History: every stock in, out, hold, release, broken and change</p></div>
+            <div class="page-actions">
+                <button class="btn btn-ghost" onclick="UI.exportTx('xlsx')"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Excel</button>
+                <button class="btn btn-ghost" onclick="UI.exportTx('pdf')"><svg class="ic"><use href="#i-file-text"/></svg>PDF</button>
+            </div></div>
+        <div class="filter-row">
+            <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="txQ" type="search" placeholder="Search item, user or action..." oninput="UI.txSet('q', this.value)"></div>
+            <select id="txType" onchange="UI.txSet('type', this.value)" title="Type">
+                <option value="ALL">All types</option><option value="IN">Stock In</option><option value="OUT">Stock Out</option><option value="HOLD">Hold / Release</option>
+                <option value="BROKEN">Broken</option><option value="MOVE">Godown moves</option><option value="OTHER">Other changes</option>
+            </select>
+            <label class="fld-inline">From <input id="txFrom" type="date" onchange="UI.txSet('from', this.value)"></label>
+            <label class="fld-inline">To <input id="txTo" type="date" onchange="UI.txSet('to', this.value)"></label>
+            <button class="btn btn-ghost sm" onclick="UI.txReset()"><svg class="ic"><use href="#i-refresh-cw"/></svg>Reset</button>
+        </div>
+        <div id="txSum" class="chip-row"></div>
+        <div class="table-wrap">
+        <table class="ptable">
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Item</th><th>Qty</th></tr></thead>
+            <tbody id="txBody"></tbody>
+        </table></div>
+        <br><button onclick="closeHistoryModal()" class="auth-btn page-close" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- EDIT / TRANSACTION MODAL -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modalTitle">Edit Item</h3>
+
+        <div id="adminEditGroup" class="hidden">
+            <input id="editName" class="modal-nav" placeholder="Item Name" style="width:90%">
+            <input id="editCategory" class="modal-nav" placeholder="Category Name" style="width:90%">
+            <div style="display:flex; gap:5px; justify-content:center;">
+                <input id="editSize" class="modal-nav" placeholder="Size" style="width:44%">
+                <input id="editUnit" class="modal-nav" placeholder="Unit" style="width:44%">
+            </div>
+            <div style="display:flex; gap:5px; justify-content:center;">
+                <input id="editPrice" class="modal-nav" type="number" placeholder="Price" style="width:44%">
+                <input id="editMinQty" class="modal-nav" type="number" placeholder="Min Alert Level" style="width:44%">
+            </div>
+            <details class="more-details">
+                <summary>🧱 Tile size and 🏭 supplier</summary>
+                <div style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
+                    <input id="editTileL" class="modal-nav" type="number" min="0" step="any" placeholder="Tile length (mm)" style="width:44%">
+                    <input id="editTileW" class="modal-nav" type="number" min="0" step="any" placeholder="Tile width (mm)" style="width:44%">
+                    <input id="editPcsBox" class="modal-nav" type="number" min="0" step="1" placeholder="Pieces per box" style="width:44%">
+                    <input id="editBoxSqft" class="modal-nav" type="number" min="0" step="any" placeholder="Sq ft per box (optional)" style="width:44%">
+                    <input id="editSupplier" class="modal-nav" placeholder="Supplier name" style="width:44%">
+                    <input id="editSupplierPhone" class="modal-nav" type="tel" placeholder="Supplier WhatsApp number" style="width:44%">
+                </div>
+                <p class="hint" id="editTileHint" style="margin:4px 0"></p>
+            </details>
+            <div class="photo-row">
+                <img id="editPhotoPreview" alt="" class="photo-thumb hidden" style="width:64px;height:64px">
+                <button class="modal-nav btn-sm" style="background:#8e44ad" onclick="document.getElementById('editPhotoCam').click()">📷 Take photo</button>
+                <button class="modal-nav btn-sm" style="background:#6f42c1" onclick="document.getElementById('editPhotoFile').click()">🖼 Upload photo</button>
+                <button id="editPhotoRemove" class="bin btn-sm hidden" onclick="removeItemPhoto()">🗑 Remove</button>
+                <input id="editPhotoCam" type="file" accept="image/*" capture="environment" hidden onchange="setItemPhoto(this)">
+                <input id="editPhotoFile" type="file" accept="image/*" hidden onchange="setItemPhoto(this)">
+            </div>
+            <button class="modal-nav" onclick="saveItem()" style="background:var(--primary); width:93%; margin-top:8px;">💾 Save Details</button>
+            <hr style="margin:15px 0; border:0; border-top:1px solid #ddd;">
+        </div>
+
+        <div style="background:#f8f9fa; padding:10px; border-radius:8px; margin:10px 0;">
+            Stock: <span id="currentStock" style="color:green; font-weight:bold">0</span> |
+            Hold: <span id="currentHold" style="color:purple; font-weight:bold">0</span> |
+            Broken: <span id="currentBroken" style="color:#c0392b; font-weight:bold">0</span>
+        </div>
+
+        <div class="lot-box">
+            <label class="task-label" style="margin-top:0">🎨 Shade / batch (sell from one shade only)</label>
+            <select id="lotSel" class="modal-nav" onchange="lotChanged()" style="width:93%"></select>
+            <div id="newLotBox" class="hidden" style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-top:6px">
+                <input id="lotShade" class="modal-nav" placeholder="Shade (e.g. A, Light)" style="width:29%">
+                <input id="lotBatch" class="modal-nav" placeholder="Batch / lot no." style="width:29%">
+                <input id="lotGodown" class="modal-nav" list="godownList" placeholder="Godown" style="width:29%">
+            </div>
+            <datalist id="godownList"></datalist>
+        </div>
+        <details id="shadeMgr" class="more-details">
+            <summary>🎨 Shades and their photos: <span id="shadeCount">0</span></summary>
+            <div id="shadeList"></div>
+            <div class="shade-add">
+                <b>➕ Add a new shade</b>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:center; margin-top:6px">
+                    <input id="newShadeName" class="modal-nav" placeholder="Shade (e.g. A, Light)" style="width:29%">
+                    <input id="newShadeBatch" class="modal-nav" placeholder="Batch / lot no." style="width:29%">
+                    <input id="newShadeGodown" class="modal-nav" list="godownList" placeholder="Godown" style="width:29%">
+                </div>
+                <div class="photo-row">
+                    <img id="newShadePreview" alt="" class="photo-thumb hidden" style="width:56px;height:56px">
+                    <button id="newShadePhotoClear" class="bin btn-sm hidden" onclick="clearNewShadePhoto()">✖</button>
+                    <button class="modal-nav btn-sm" style="background:#8e44ad" onclick="document.getElementById('newShadeCam').click()">📷 Take photo</button>
+                    <button class="modal-nav btn-sm" style="background:#6f42c1" onclick="document.getElementById('newShadeFile').click()">🖼 Upload photo</button>
+                    <input id="newShadeCam" type="file" accept="image/*" capture="environment" hidden onchange="pickNewShadePhoto(this)">
+                    <input id="newShadeFile" type="file" accept="image/*" hidden onchange="pickNewShadePhoto(this)">
+                    <input id="shadePhotoFile" type="file" accept="image/*" hidden onchange="setShadePhoto(this)">
+                </div>
+                <button class="modal-nav" onclick="addShade()" style="background:var(--primary); width:93%">➕ Add shade</button>
+            </div>
+        </details>
+        <input id="transactionQty" class="modal-nav" type="number" min="0" placeholder="Amount..." oninput="stockHint()" style="width:90%; text-align:center; font-size:1.2em; border:2px solid #222;">
+        <div id="stockAfter" class="stock-after"></div>
+        <p style="font-size:0.75em; color:#666; margin:4px 0 10px;">Release / Final Out: leave the amount empty to use the full hold.</p>
+
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <button class="modal-nav" onclick="stockIn()" style="background:var(--primary); width:30%">IN</button>
+            <button class="modal-nav" onclick="stockOut()" style="background:#dc3545; width:30%">OUT</button>
+            <button class="modal-nav" onclick="holdStock()" style="background:#6f42c1; width:30%">HOLD</button>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+            <button class="modal-nav" onclick="releaseStock()" style="background:#fd7e14; width:45%">RELEASE</button>
+            <button class="modal-nav" onclick="finalOut()" style="background:#222; width:45%">FINAL OUT</button>
+        </div>
+        <div class="move-row">
+            <input id="moveGodown" class="modal-nav" list="godownList" placeholder="Move the amount to godown..." style="flex:1">
+            <button class="modal-nav" onclick="moveStock()" style="background:#16a085">🏬 Move</button>
+            <button class="modal-nav" onclick="SH.openCalc(selectedItemId())" style="background:#0e7490">🧮 Calculator</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:10px;">
+            <button class="modal-nav" onclick="brokenStock()" style="background:#c0392b; width:45%">BROKEN</button>
+            <button class="modal-nav" onclick="brokenOut()" style="background:#7f1d1d; width:45%">BROKEN OUT</button>
+        </div>
+        <p style="font-size:0.75em; color:#666; margin:6px 0 0;">Broken: moves the amount from stock to broken stock. Broken Out: removes the amount from broken stock permanently.</p>
+
+        <div id="adminDeleteGroup" class="hidden">
+            <button class="modal-nav" onclick="deleteItem()" style="background:#dc3545; width:100%; margin-top:10px;">Delete Item</button>
+        </div>
+        <br><button onclick="closeEditModal()" class="modal-nav" style="background:#666; width:100%">Close</button>
+    </div>
+</div>
+
+<!-- TASK MANAGEMENT (ADMIN) -->
+<div id="taskModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:700px; text-align:left;">
+        <h3 id="taskTitle" style="text-align:center">📋 Task Management</h3>
+        <div id="taskBody"></div>
+        <br><button onclick="closeTaskModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- MY TASKS (EMPLOYEE) -->
+<div id="empTaskModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:700px; text-align:left;">
+        <h3 style="text-align:center">📋 My Tasks</h3>
+        <div id="empTaskBody"></div>
+        <br><button onclick="closeEmpTaskModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- 🧮 TILE CALCULATOR -->
+<div id="tileModal" class="modal-overlay">
+    <div class="modal-content" style="width:700px; text-align:left;">
+        <h3 style="text-align:center">🧮 Tile Calculator</h3>
+        <div id="tileBody"></div>
+        <br><button onclick="SH.closeCalc()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- 🎬 MARKETING (owner) -->
+<div id="mktModal" class="modal-overlay as-page" style="z-index:2090">
+    <div class="modal-content suite-content" style="text-align:left;">
+        <h3 style="text-align:center">🎬 Marketing</h3>
+        <div id="mktTabs" class="stabs"></div>
+        <div id="mktBody"></div>
+        <br><button onclick="MK.close()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- 🔔 NOTIFICATIONS (owner) -->
+<div id="noteModal" class="modal-overlay" style="z-index:2120">
+    <div class="modal-content" style="width:760px; text-align:left;">
+        <h3 style="text-align:center">🔔 Notifications</h3>
+        <div id="noteBody"></div>
+        <br><button onclick="SH.closeNotes()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- 📊 SHOP REPORTS (owner) -->
+<div id="shopModal" class="modal-overlay as-page">
+    <div class="modal-content suite-content" style="text-align:left;">
+        <h3 style="text-align:center">📊 Shop Reports</h3>
+        <div id="shopTabs" class="stabs"></div>
+        <div id="shopBody"></div>
+        <br><button onclick="SH.close()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- CONFIRM (YES / NO) -->
+<div id="confirmModal" class="modal-overlay" style="z-index:2600" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+    <div class="modal-content" style="width:380px">
+        <div class="dlg-ic"><svg class="ic"><use href="#i-triangle-alert"/></svg></div>
+        <h3 id="confirmText">Are you sure?</h3>
+        <div class="dlg-btns">
+            <button class="btn btn-ghost" onclick="confirmAnswer(false)">No</button>
+            <button class="btn btn-danger" onclick="confirmAnswer(true)">Yes</button>
+        </div>
+    </div>
+</div>
+
+<!-- BUSINESS SUITE (ADMIN) -->
+<div id="suiteModal" class="modal-overlay as-page">
+    <div class="modal-content suite-content" style="text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0">🚀 Business Suite</h3>
+            <button class="auth-btn" onclick="SU.close()">✖ Close</button>
+        </div>
+        <div id="suiteTabs" class="stabs"></div>
+        <div id="suiteBody"></div>
+    </div>
+</div>
+
+<!-- 📸 Tally bill photo for Billing (outside the window, so it survives redraws) -->
+<input id="tallyCam" type="file" accept="image/*" capture="environment" hidden onchange="SU.tallyPhoto(this)">
+<input id="tallyFile" type="file" accept="image/*" hidden onchange="SU.tallyPhoto(this)">
+
+<!-- MY WORK (EMPLOYEE) -->
+<div id="myWorkModal" class="modal-overlay as-page">
+    <div class="modal-content suite-content" style="text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0">💼 My Work</h3>
+            <button class="auth-btn" onclick="SU.closeMy()">✖ Close</button>
+        </div>
+        <div id="myWorkTabs" class="stabs"></div>
+        <div id="myWorkBody"></div>
+    </div>
+</div>
+
+<!-- GENERIC FORM (used by the Business Suite) -->
+<div id="formModal" class="modal-overlay" style="z-index:2100">
+    <div class="modal-content" style="width:520px; text-align:left;">
+        <h3 id="formTitle"></h3>
+        <div id="formBody"></div>
+        <br>
+        <button id="formSave" class="auth-btn" style="background:var(--primary); width:48%" onclick="SU.formSave()">Save</button>
+        <button class="auth-btn" style="background:#666; width:48%" onclick="SU.formClose()">Cancel</button>
+    </div>
+</div>
+
+<!-- AI WHATSAPP MESSAGE WRITER -->
+<div id="aiChatModal" class="modal-overlay" style="z-index:2150">
+    <div class="modal-content chat-modal">
+        <div class="chat-head">
+            <div class="wa-dot"></div><h4>🤖 WhatsApp Message Writer</h4>
+            <button class="btn-sm" style="margin-left:auto; background:#6c757d" title="Settings" onclick="SU.chatSettings()">⚙</button>
+            <button class="btn-sm" style="background:#dc3545" onclick="SU.closeAiChat()">✖</button>
+        </div>
+        <div id="chatSettings" class="chat-settings hidden">
+            <b>Optional: use Claude AI for even smarter messages.</b> Paste your own Anthropic API key. It is saved only in this browser.
+            Without a key the built-in writer is used, which always works and is free.
+            <input id="chatKey" type="password" placeholder="Anthropic API key (sk-ant-...)" autocomplete="off">
+            <input id="chatModel" placeholder="Model (default claude-haiku-5-5)">
+            <button class="btn-sm" style="background:var(--primary)" onclick="SU.chatSaveKey()">Save</button>
+            <button class="btn-sm" style="background:#6c757d" onclick="SU.chatClearKey()">Remove key</button>
+            <span id="chatMode" class="hint"></span>
+        </div>
+        <div class="chat-fields">
+            <input id="chatName" placeholder="Customer name" oninput="SU.chatCtx('name', this.value)">
+            <input id="chatPhone" type="tel" placeholder="Phone (for Send on WhatsApp)" oninput="SU.chatCtx('phone', this.value)">
+        </div>
+        <div class="quick-chips">
+            <span class="qchip" onclick="SU.chatQuick('Write a friendly follow-up message')">👋 Follow-up</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a payment reminder')">💰 Payment reminder</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a first contact message')">📩 First contact</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a deal-closed thank-you message')">🎉 Thank you</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a re-engagement message for a cold lead')">❄ Re-engage</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a festive greeting')">🎊 Festive</span>
+            <span class="qchip" onclick="SU.chatQuick('Write an appointment reminder')">🗓 Appointment</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a feedback request')">⭐ Feedback</span>
+            <span class="qchip" onclick="SU.chatQuick('Write an offer message')">🎁 Offer</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a delivery update')">📦 Delivery</span>
+            <span class="qchip" onclick="SU.chatQuick('Write an apology message')">🙏 Apology</span>
+            <span class="qchip" onclick="SU.chatQuick('Write a quotation message')">📄 Quotation</span>
+        </div>
+        <div class="chatbot-msgs notr" id="chatMsgs"></div>
+        <div class="chatbot-row">
+            <input id="chatInput" placeholder="e.g. payment reminder for Ravi, 5000 rupees, in Hinglish" onkeydown="if(event.key==='Enter'){event.preventDefault();SU.chatSend();}">
+            <button onclick="SU.chatSend()">Send ➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- ENQUIRY (ESTIMATE MEMO) -->
+<div id="enquiryModal" class="modal-overlay as-page">
+    <div class="modal-content suite-content" style="text-align:left; width:900px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0">📝 Enquiry</h3>
+            <button class="auth-btn" onclick="EQ.close()">✖ Close</button>
+        </div>
+        <div id="eqTabs" class="stabs"></div>
+        <div id="eqBody"></div>
+    </div>
+</div>
+
+<!-- 🎨 APPEARANCE & THEME (everyone: their own colours) -->
+<div id="appearanceModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:1000px; text-align:left;">
+        <div class="page-head"><div><h1>Appearance &amp; Theme</h1><p class="page-sub">Light, dark or your own colours. Only you see them, in this company, on every device you log in on.</p></div></div>
+        <div class="card"><div id="themeHostPage"></div></div>
+        <br><button onclick="document.getElementById('appearanceModal').classList.remove('open')" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- COMPANY SETTINGS -->
+<div id="settingsModal" class="modal-overlay as-page">
+    <div class="modal-content" style="width:760px; text-align:left;">
+        <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Company Settings, appearance and attendance location</p></div></div>
+        <h4 class="task-sec">Company</h4>
+        <label class="task-label">Your current admin password (needed for every change)</label>
+        <input id="setCurPass" type="password" placeholder="Current admin password" autocomplete="off" style="width:95%">
+
+        <h4 class="task-sec">Company name</h4>
+        <input id="setNewName" placeholder="Company name" style="width:95%">
+        <button class="btn-primary btn-sm" onclick="saveCompanyName()">Save name</button>
+
+        <h4 class="task-sec">Admin password</h4>
+        <input id="setNewPass" type="password" placeholder="New admin password (at least 6 characters)" autocomplete="new-password" style="width:95%">
+        <input id="setNewPass2" type="password" placeholder="Repeat the new password" autocomplete="new-password" style="width:95%">
+        <button class="btn-primary btn-sm" onclick="changeAdminPassword()">Change password</button>
+
+        <h4 class="task-sec">Employee join code</h4>
+        <p style="margin:4px 0">Current code: <b id="setJoinNow">...</b></p>
+        <input id="setJoin" placeholder="New join code (at least 4 characters)" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:95%">
+        <button class="btn-primary btn-sm" onclick="changeJoinCode()">Change join code</button>
+
+        <h4 class="task-sec">Customer messages and social links</h4>
+        <button class="btn-sm" style="background:#25D366" onclick="EQ.openKit()">📨 Open message settings</button>
+        <p class="hint">Instagram, Facebook and map links, visiting card and showroom photos, showroom video, welcome and follow-up texts, No password needed.</p>
+
+        <p class="hint">Employees and admins who are already inside stay logged in. The new name, password and join code apply to the next person who logs in or joins.</p>
+        <h4 class="task-sec" id="appearanceSec">🎨 Appearance &amp; Theme Settings</h4>
+        <p class="hint">Your own colours: they change only what you see, in this company, on every device you log in on. Employees choose their own in the profile menu → Appearance &amp; Theme. The language is chosen with the 🌐 switch at the top.</p>
+        <div id="themeHostSettings"></div>
+
+        <h4 class="task-sec">Attendance location</h4>
+        <p class="hint">The geo-fence for Attendance In / Out and the shop radius for employee movement tracking.</p>
+        <button class="btn btn-primary" onclick="UI.go('location')"><svg class="ic"><use href="#i-map-pin"/></svg>Open attendance location settings</button>
+
+        <br><button onclick="closeSettingsModal()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- MESSAGE SETTINGS (owner) -->
+<div id="kitModal" class="modal-overlay" style="z-index:2120">
+    <div class="modal-content" style="width:640px; text-align:left;">
+        <h3>📨 Customer messages & social links</h3>
+        <p class="hint">Saved once, used in every welcome and follow-up message. Leave a link empty and its line is left out of the message.</p>
+        <label class="task-label">Business name in messages</label><input id="kitBiz" placeholder="e.g. Agrawal Ceramic City, Jalna" style="width:95%">
+        <label class="task-label">Instagram page link</label><input id="kitInsta" placeholder="https://instagram.com/..." style="width:95%">
+        <label class="task-label">Facebook page link</label><input id="kitFb" placeholder="https://facebook.com/..." style="width:95%">
+        <label class="task-label">Google Maps location link</label><input id="kitMaps" placeholder="https://maps.app.goo.gl/..." style="width:95%">
+        <label class="task-label">Showroom video link (YouTube, Instagram reel or Google Drive)</label><input id="kitVideo" placeholder="https://..." style="width:95%">
+        <label class="task-label">Visiting card link (optional)</label><input id="kitCardUrl" placeholder="A public link to the picture, if you have one" style="width:95%">
+        <label class="task-label">Showroom photo link (optional)</label><input id="kitShowUrl" placeholder="A public link to the picture, if you have one" style="width:95%">
+
+        <h4 class="task-sec">Photos sent with the message</h4>
+        <div class="photo-row"><b style="min-width:120px">Visiting card</b>
+            <img id="kitCardImg" alt="" class="photo-thumb hidden" style="width:90px;height:60px">
+            <button class="btn-sm" style="background:#8e44ad" onclick="document.getElementById('kitCardCam').click()">📷 Take</button>
+            <button class="btn-sm" style="background:#6f42c1" onclick="document.getElementById('kitCardFile').click()">🖼 Upload</button>
+            <button class="bin btn-sm" onclick="EQ.kitPhotoRemove('card')">🗑</button>
+            <input id="kitCardCam" type="file" accept="image/*" capture="environment" hidden onchange="EQ.kitPhoto('card', this)">
+            <input id="kitCardFile" type="file" accept="image/*" hidden onchange="EQ.kitPhoto('card', this)"></div>
+        <div class="photo-row"><b style="min-width:120px">Showroom photo</b>
+            <img id="kitShowImg" alt="" class="photo-thumb hidden" style="width:90px;height:60px">
+            <button class="btn-sm" style="background:#8e44ad" onclick="document.getElementById('kitShowCam').click()">📷 Take</button>
+            <button class="btn-sm" style="background:#6f42c1" onclick="document.getElementById('kitShowFile').click()">🖼 Upload</button>
+            <button class="bin btn-sm" onclick="EQ.kitPhotoRemove('showroom')">🗑</button>
+            <input id="kitShowCam" type="file" accept="image/*" capture="environment" hidden onchange="EQ.kitPhoto('showroom', this)">
+            <input id="kitShowFile" type="file" accept="image/*" hidden onchange="EQ.kitPhoto('showroom', this)"></div>
+
+        <h4 class="task-sec">Message texts</h4>
+        <p class="hint">You can use {name} {business} {enquiry} {maps} {instagram} {facebook} {video} {card} {showroom}.</p>
+        <label class="task-label">Welcome message (after a new enquiry is saved)</label><textarea id="kitWelcome" class="task-input" rows="8"></textarea>
+        <label class="task-label"><input id="kitAuto" type="checkbox" checked> Open the welcome message right after saving a new enquiry</label>
+        <label class="task-label">Follow-up message (enquiries still waiting)</label><textarea id="kitFollow" class="task-input" rows="6"></textarea>
+        <div class="grid2">
+            <div><label class="task-label">Follow-up every … days (0 = off)</label><input id="kitDays" type="number" min="0" style="width:95%"></div>
+            <div><label class="task-label">Most follow-ups per customer</label><input id="kitMax" type="number" min="0" style="width:95%"></div>
+        </div>
+        <button class="btn-primary" onclick="EQ.saveKit()">💾 Save message settings</button>
+
+        <h4 class="task-sec">🤖 Photo reading (memo scan, products from a photo, Tally bills)</h4>
+        <p id="aiStatus" style="margin:4px 0"></p>
+        <p class="hint">Photo reading is switched on and managed by the developer. Contact the developer to turn it on or off.</p>
+        <br><br><button onclick="EQ.closeKit()" class="auth-btn" style="width:100%">Close</button>
+    </div>
+</div>
+
+<!-- FULL-SIZE ITEM PHOTO -->
+<div id="photoModal" class="modal-overlay" style="z-index:2110" onclick="if(event.target===this)closePhotoModal()">
+    <div class="modal-content" style="width:720px;">
+        <h3 id="photoBigTitle"></h3>
+        <img id="photoBig" alt="" style="max-width:100%; max-height:65vh; border-radius:10px;">
+        <br><button onclick="closePhotoModal()" class="auth-btn" style="width:100%; margin-top:10px">Close</button>
+    </div>
+</div>
+
+<div id="alertStack"></div>
+<div id="toast"></div>
+<div id="loadingOverlay" class="hidden">Loading...</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="auth-ui.js?v=20261212-4"></script>
+<script type="module" src="app.js?v=20261212-4"></script>
+</body>
+</html>
